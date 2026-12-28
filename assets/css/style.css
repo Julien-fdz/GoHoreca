@@ -167,7 +167,7 @@ fieldset.fld legend{padding:0;margin-bottom:6px}
 .seg label{min-height:46px;padding:0 16px;display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-weight:700;cursor:pointer;font-size:.95rem}
 .seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
-.row2{display:grid;gap:14px}
+.row2{display:grid;gap:14px;align-items:start}
 .pay-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
 .pay-word{font-weight:700;color:var(--ink-2)}
 .pay-amount{position:relative;display:inline-flex;align-items:center}

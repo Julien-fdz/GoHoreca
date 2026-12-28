@@ -118,6 +118,7 @@ function badges(j,full){
   if(isNew(j)) b+=`<span class="tag b-new">Nouveau</span>`;
   if(j.housing) b+=`<span class="tag b-house">Logement possible</span>`;
   if(j.tips) b+=`<span class="tag b-tips">Pourboires</span>`;
+  if(j.perk) b+=`<span class="tag b-house">${esc(j.perk)}</span>`;
   return b;
 }
 const boosted = j => !!j.boost && Date.now()-j.at < BOOST_DAYS*24*H;
@@ -273,6 +274,7 @@ function viewApply(j){
 function setErr(id,msg){const f=$("#"+id); if(!f) return; f.classList.toggle("err",!!msg); const old=f.querySelector(".errmsg"); if(old) old.remove(); if(msg) f.insertAdjacentHTML("beforeend",`<span class="errmsg" role="alert">${esc(msg)}</span>`);}
 function bindApply(j){
   if(!j) return;
+  $("#a-phone").addEventListener("input",e=>limitPhone(e.target));
   $("#applyForm").addEventListener("input",e=>{const fd=new FormData(e.currentTarget);
     drafts[j.id]={statut:fd.get("statut"),commune:$("#a-commune").value,name:$("#a-name").value,phone:$("#a-phone").value,email:$("#a-email").value,exp:fd.get("exp"),avail:fd.get("avail"),langs:fd.getAll("langs"),gdpr:$("#a-gdpr").checked};});
   $("#applyForm").addEventListener("submit",e=>{
@@ -280,7 +282,7 @@ function bindApply(j){
     const name=$("#a-name").value.trim(), phone=$("#a-phone").value.trim(), gdpr=$("#a-gdpr").checked;
     setErr("f-name",name?"":"Indiquez votre prénom.");
     const email=$("#a-email").value.trim(), cv=$("#a-cv").files[0], cvOk=!cv||cv.size<=5*1024*1024;
-    setErr("f-phone",phoneOk(phone)?"":"Indiquez un numéro valide, par ex. +32 470 12 34 56.");
+    setErr("f-phone",phoneOk(phone)?"":"Indiquez un numéro valide (9 à 13 chiffres), par ex. +32 470 12 34 56.");
     setErr("f-email",emailOk(email)?"":"Adresse email invalide, ou laissez le champ vide.");
     setErr("f-cv",cvOk?"":"Fichier trop lourd : 5 Mo maximum.");
     const fd=new FormData(e.target), statut=fd.get("statut"), commune=$("#a-commune").value.trim();
@@ -312,13 +314,15 @@ const LAUNCH_CODE = "FONDATEUR50";
 const FREE_UNTIL = "2027-06-30", FREE_LABEL = "jusqu'au 30 juin 2027";
 const FREE = Date.now() < Date.parse(FREE_UNTIL+"T23:59:59");
 const BOOST_DAYS = 7;
-const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
+const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
 const codeOk = () => FREE || pub.code.trim().toUpperCase()===LAUNCH_CODE;
 function pubTotal(){const base=PLANS[pub.plan].price, disc=codeOk()?base:0, itw=(!FREE&&pub.interview)?ITW:0;
   const ht=base-disc+itw; const tva=Math.round(ht*21)/100; return {base,disc,itw,ht,tva,ttc:Math.round((ht+tva)*100)/100};}
 function payLabel(){const tt=pubTotal().ttc; return tt>0?`${t("pay")} ${eur(tt)}`:(LANG==="nl"?"Gratis publiceren":"Publier gratuitement");}
 function totalsHtml(){const tot=pubTotal(); return `<div><span>${esc(PLANS[pub.plan].name)}</span><span>${eur(tot.base)}</span></div>${tot.disc?`<div style="color:var(--sage);font-weight:700"><span>${FREE?"Lancement gratuit":"Code "+LAUNCH_CODE}</span><span>−${eur(tot.disc)}</span></div>`:""}${tot.itw?`<div><span>Option Shortlist</span><span>${eur(tot.itw)}</span></div>`:""}<div><span>Sous-total HTVA</span><span>${eur(tot.ht)}</span></div><div><span>TVA 21 %</span><span>${eur(tot.tva)}</span></div><div class="grand"><span>Total TVAC</span><span>${eur(tot.ttc)}</span></div>`;}
-const phoneOk = v => {const d=String(v).replace(/\D/g,""); return /^\+?[0-9 ().\/-]+$/.test(String(v).trim()) && d.length>=9 && d.length<=15;};
+const phoneOk = v => {const d=String(v).replace(/\D/g,""); return /^\+?[0-9 ().\/-]+$/.test(String(v).trim()) && d.length>=9 && d.length<=13;};
+/* Téléphone belge : 13 chiffres maximum (ex. 0032 470 12 34 56). Bloque la saisie au-delà. */
+function limitPhone(el){ let n=0, out=""; for(const c of el.value){ if(/[0-9]/.test(c)){ if(n>=13) continue; n++; out+=c; } else if(/[ +().\/-]/.test(c)) out+=c; } if(out!==el.value) el.value=out; }
 const emailOk = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const todayISO = () => {const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10);};
 function shiftLabel(){ if(!pub.shiftDate) return ""; const d=new Date(pub.shiftDate+"T12:00:00");
@@ -341,7 +345,7 @@ const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
-  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:(pub.plan==="boost"||x)?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,boost:pub.plan==="boost"};}
+  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:(pub.plan==="boost"||x)?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
@@ -378,12 +382,13 @@ function viewPublish(){
     <div class="fld" id="f-company"><label for="p-company">Nom de l'établissement *</label><input id="p-company" type="text" data-k="company" value="${esc(pub.company)}" autocomplete="organization" placeholder="Ex. Brasserie du Parc"></div>
     <div class="row2">
       <div class="fld"><label for="p-contact">Personne de contact</label><input id="p-contact" type="text" data-k="contact" value="${esc(pub.contact)}" autocomplete="name"></div>
-      <div class="fld" id="f-pphone"><label for="p-phone">Téléphone *</label><input id="p-phone" type="tel" data-k="phone" value="${esc(pub.phone)}" inputmode="tel" placeholder="+32 ..."></div>
+      <div class="fld" id="f-pphone"><label for="p-phone">Téléphone *</label><input id="p-phone" type="tel" data-k="phone" value="${esc(pub.phone)}" inputmode="tel" autocomplete="tel" placeholder="+32 470 12 34 56"><span class="hint">13 chiffres maximum.</span></div>
     </div>
-    <div class="fld" id="f-pemail"><label for="p-email">Email pour recevoir les candidatures</label><input id="p-email" type="email" data-k="email" value="${esc(pub.email)}" autocomplete="email"></div>
+    <div class="fld" id="f-pemail"><label for="p-email">Email pour recevoir les candidatures *</label><input id="p-email" type="email" data-k="email" value="${esc(pub.email)}" autocomplete="email" placeholder="Ex. contact@brasserie.be" required></div>
     <div class="fld"><span class="lbl">Avantages</span>
       <label class="check"><input type="checkbox" id="p-housing" data-k="housing"${pub.housing?" checked":""}> Logement possible</label>
-      <label class="check"><input type="checkbox" id="p-tips" data-k="tips"${pub.tips?" checked":""}> Pourboires</label></div>`;
+      <label class="check"><input type="checkbox" id="p-tips" data-k="tips"${pub.tips?" checked":""}> Pourboires</label></div>
+    <div class="fld" id="f-perk"><label for="p-perk">Autre avantage <span style="font-weight:500;color:var(--muted)">(facultatif)</span></label><input id="p-perk" type="text" data-k="perk" maxlength="40" value="${esc(pub.perk)}" placeholder="Ex. Repas offert, Prime de fin d'année"><span class="hint">Un seul avantage, 40 caractères maximum.</span></div>`;
   if(s===3){ body=`
     <fieldset class="fld"><legend>Choisissez votre formule <span style="font-weight:500;color:var(--muted)">${FREE?"(gratuit pendant le lancement)":"(prix HTVA)"}</span></legend><div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan"><input type="radio" name="p-plan" id="plan-${k}" value="${k}"${pub.plan===k?" checked":""}><label for="plan-${k}"><b>${p.name}</b><span class="price">${FREE?`<s style="font-size:.9rem;color:var(--muted)">${p.price} €</s> 0 €`:`${p.price} €`}</span><span class="desc">${p.desc}</span></label></div>`).join("")}</div></fieldset>
     <div class="row2" id="shiftFields"${pub.plan==="extra"?"":" hidden"}>
@@ -418,6 +423,7 @@ function bindPublish(){
   const again=$("#pubAgain"); if(again){again.onclick=()=>{resetPub();render();window.scrollTo(0,0);};return;}
   const form=$("#pubForm"); updatePreview();
   form.addEventListener("input",e=>{const el=e.target;
+    if(el.type==="tel") limitPhone(el);
     if(el.dataset.k) pub[el.dataset.k]= el.type==="checkbox"?el.checked:el.value;
     if(el.name==="p-contract") pub.contract=el.value; if(el.name==="p-schedule") pub.schedule=el.value;
     if(el.name==="p-paymode"){ pub.payMode=el.value==="Fourchette"?"fourchette":"fixe"; const r=pub.payMode==="fourchette";
@@ -442,9 +448,9 @@ function bindPublish(){
       syncCity();
       if(pc.err){ (pc.err.includes("maximum")?$("#p-pay-max"):$("#p-pay-min")).focus(); return; }
       pub.pay=pc.pay; }
-    if(pub.step===2){ const okC=!!pub.company.trim(), okP=phoneOk(pub.phone), okE=emailOk(pub.email.trim());
-      setErr("f-company",okC?"":"Indiquez le nom de l'établissement."); setErr("f-pphone",okP?"":"Indiquez un numéro valide pour être rappelé, par ex. +32 2 123 45 67.");
-      setErr("f-pemail",okE?"":"Adresse email invalide (ex. contact@brasserie.be).");
+    if(pub.step===2){ const em=pub.email.trim(), okC=!!pub.company.trim(), okP=phoneOk(pub.phone), okE=!!em&&emailOk(em);
+      setErr("f-company",okC?"":"Indiquez le nom de l'établissement."); setErr("f-pphone",okP?"":"Indiquez un numéro valide (9 à 13 chiffres), par ex. +32 470 12 34 56.");
+      setErr("f-pemail",okE?"":(em?"Adresse email invalide (ex. contact@brasserie.be).":"Indiquez l'adresse email qui recevra les candidatures."));
       if(!okC||!okP||!okE){(!okC?$("#p-company"):!okP?$("#p-phone"):$("#p-email")).focus();return;} }
     if(pub.step<3){pub.step++;render();window.scrollTo(0,0);return;}
     if(pub.paying) return;
