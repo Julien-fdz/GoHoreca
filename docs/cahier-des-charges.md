@@ -27,19 +27,19 @@ La maquette en ligne sert de cahier des charges visuel. Ce document en résume l
 
 | Formule | Prix | Durée | Avantages |
 | --- | --- | --- | --- |
-| Annonce | 69 € | 30 jours | Candidatures illimitées, garantie Horecrew |
-| Annonce Boost | 99 € | 30 jours | 7 jours en tête de liste, badge Urgent, alerte WhatsApp |
-| Extra urgent 72 h | 29 € | 72 h | Date et horaire du shift, badge Urgent, expiration automatique |
-| Option Shortlist | +290 € | par annonce | Le recruteur présente les 3 meilleurs candidats en 7 jours |
+| Annonce Bronze *urgence* | 49 € | 72 h | Date et horaire du shift, badge Urgent, expiration automatique |
+| Annonce Silver | 89 € | 30 jours | Jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew |
+| Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew |
+| Option Shortlist | masquée | par annonce | En attente de la vérification de l'enregistrement d'agence |
 
-- **Garantie** : moins de 5 candidatures en 7 jours, et l'annonce est prolongée gratuitement de 30 jours (hors Extra 72 h).
-- **Lancement** : code `FONDATEUR50`, annonce offerte pendant 3 mois pour les 50 premiers établissements (la Shortlist reste payante).
+- **Garantie** (Silver et Gold) : aucune candidature pendant la durée de l'annonce, et elle est prolongée gratuitement de 10 jours.
+- **Lancement** : pas de gratuité ni de code promo (décision du 29/12/2026).
 
 ## Règles métier
 
-- Tri des offres : d'abord les annonces Boost actives, ensuite les plus récentes.
+- Tri des offres : d'abord les annonces Gold en tête de liste, ensuite les plus récentes.
 - Badge « Nouveau » pendant moins de 24 h.
-- Expiration après 30 jours, ou 72 h pour l'Extra urgent.
+- Expiration après 30 jours, ou 72 h pour l'Annonce Bronze.
 - Données des candidats conservées 6 mois et transmises uniquement à l'employeur concerné.
 
 ## Exigences techniques

@@ -96,7 +96,7 @@ const isNew = j => Date.now()-j.at < 24*H;
 const URGENCES = [["","Recherche normale"],["soir","Ce soir"],["weekend","Ce week-end"],["semaine","Cette semaine"],["asap","Dès que possible"]];
 const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(({soir:"ce soir",weekend:"ce week-end",semaine:"cette semaine",asap:"dès que possible"})[u]||"ce soir");
 const X72 = 72*H;
-const expiresAt = j => j.extra72 ? j.at+X72 : j.at+30*24*H;
+const expiresAt = j => j.extra72 ? j.at+X72 : j.at+(j.days||30)*24*H;
 const isLive = j => Date.now() < expiresAt(j);
 const liveJobs = () => jobs.filter(isLive);
 const STATUTS = ["Salarié","Étudiant","Flexi-job","Extra","Demandeur d'emploi"];
@@ -112,9 +112,9 @@ const ICON = {
 };
 function badges(j,full){
   let b="";
-  if(boosted(j)) b+=`<span class="tag b-boost">★ En tête</span>`;
+  if(boosted(j)) b+=`<span class="tag b-boost">★ Gold</span>`;
   if(j.urgent) b+=`<span class="tag b-urgent">${esc(urgentLabel(j.urgent,j))}</span>`;
-  if(j.extra72) b+=`<span class="tag b-x72">Extra 72 h · encore ${Math.max(1,Math.ceil((expiresAt(j)-Date.now())/H))} h</span>`;
+  if(j.extra72) b+=`<span class="tag b-x72">Urgence 72 h · encore ${Math.max(1,Math.ceil((expiresAt(j)-Date.now())/H))} h</span>`;
   if(isNew(j)) b+=`<span class="tag b-new">Nouveau</span>`;
   if(j.housing) b+=`<span class="tag b-house">Logement possible</span>`;
   if(j.tips) b+=`<span class="tag b-tips">Pourboires</span>`;
@@ -186,7 +186,7 @@ function viewHome(){
     <section aria-labelledby="listTitle" style="display:grid;gap:14px;min-width:0">
       <div class="list-head"><h2 id="listTitle">${t("latest")}</h2><span id="resCount" aria-live="polite"></span></div>
       <ul class="jobs" id="jobList"></ul>
-      <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce dès 69 € HTVA, Extra urgent 72 h à 29 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
+      <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 89 € HTVA, Annonce Bronze (urgence 72 h) 49 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
       <div class="app-banner"><div><h3>${t("app_t")}</h3><p>${t("app_p")}</p></div><a class="btn btn-primary" href="app/">${t("app_cta")}</a></div>
     </section>
   </div>`;
@@ -214,7 +214,7 @@ function waLink(j){return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
 function viewDetail(j){
   if(!j||!isLive(j)) return `<div class="wrap page"><div class="empty"><p>${j?"Cette offre a expiré.":"Cette offre n'existe plus."}</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const ctas=`<a class="btn btn-primary btn-block" href="#postuler-${j.id}">${t("apply30")}</a>
-    <a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>`;
+    ${waOk(j)?`<a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>`:""}`;
   return `<div class="wrap page">
     <a class="back" href="#offres">${ICON.back} ${t("back")}</a>
     <div class="detail-grid">
@@ -240,7 +240,7 @@ function viewDetail(j){
       </article>
       <aside class="side-box desktop-only card">${ctas}<p style="font-size:.85rem;color:var(--muted);text-align:center">Sans compte · Gratuit pour les candidats</p></aside>
     </div>
-    <div class="apply-bar"><a class="btn btn-primary" href="#postuler-${j.id}">${t("apply30")}</a><a class="btn btn-wa" href="${waLink(j)}" target="_blank" rel="noopener" aria-label="${t("apply_wa")}">${ICON.wa}</a></div>
+    <div class="apply-bar"><a class="btn btn-primary" href="#postuler-${j.id}">${t("apply30")}</a>${waOk(j)?`<a class="btn btn-wa" href="${waLink(j)}" target="_blank" rel="noopener" aria-label="${t("apply_wa")}">${ICON.wa}</a>`:""}</div>
   </div>`;
 }
 
@@ -248,6 +248,7 @@ function seg(name,opts,type="radio",checked){return `<div class="seg">${opts.map
 const drafts={};
 function viewApply(j){
   if(!j) return viewDetail(null);
+  if(j.maxApps && applications.filter(a=>a.jobId===j.id).length>=j.maxApps) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const d=drafts[j.id]||{exp:"1–2 ans",avail:"Immédiate",langs:["FR"]};
   return `<div class="wrap page" style="max-width:640px">
     <a class="back" href="#offre-${j.id}">${ICON.back} ${esc(j.title)}</a>
@@ -266,8 +267,8 @@ function viewApply(j){
       <div class="fld" id="f-cv"><label for="a-cv">${t("cv")}</label><div class="file"><input id="a-cv" type="file" accept=".pdf,.doc,.docx,image/*"></div><span class="hint">PDF, Word ou photo de votre CV. 5 Mo max.</span></div>
       <div class="fld" id="f-gdpr"><label class="check"><input type="checkbox" id="a-gdpr"${d.gdpr?" checked":""}> <span>J'accepte que ${BRAND} transmette ma candidature à cet employeur et conserve mes données 6 mois (RGPD). *</span></label></div>
       <button class="btn btn-primary btn-block" type="submit">${t("send")}</button>
-      <div class="or">ou</div>
-      <a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>
+      ${waOk(j)?`<div class="or">ou</div>
+      <a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>`:""}
     </form>
   </div>`;
 }
@@ -302,20 +303,26 @@ function bindApply(j){
 }
 
 /* ---------- Publish ---------- */
-const PLANS = {essentiel:{name:"Annonce",price:69,desc:"30 jours en ligne, candidatures illimitées par téléphone, email et WhatsApp."},
-  boost:{name:"Annonce Boost",price:99,desc:"30 jours en ligne + 7 jours en tête de liste, badge Urgent, alerte WhatsApp aux candidats."},
-  extra:{name:"Extra urgent 72 h",price:29,desc:"Pour un shift ce soir ou ce week-end. Badge Urgent, l'annonce expire automatiquement après 72 h."}};
+const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:49,desc:"Pour un shift ce soir ou ce week-end. Badge Urgent, l'annonce expire automatiquement après 72 h."},
+  essentiel:{name:"Annonce Silver",price:89,desc:"30 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Horecrew."},
+  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew."}};
+const SILVER_MAX = 20;
+/* Silver : contact par e-mail uniquement (pas de WhatsApp). */
+const waOk = j => j.plan!=="essentiel";
+const planTitle = p => p.name + (p.tag ? ` <small class="plan-tag">${p.tag}</small>` : "");
 const ITW = 290;
 const ITW_TXT = `Le recruteur ${BRAND} interviewe vos candidats et vous présente les 3 meilleurs en 7 jours`;
-const GUARANTEE = `Garantie ${BRAND} : moins de 5 candidatures en 7 jours ? Votre annonce est prolongée gratuitement de 30 jours.`;
+const GUARANTEE = `Garantie ${BRAND} : aucune candidature pendant la durée de votre annonce ? Elle est prolongée gratuitement de 10 jours.`;
 const REG_NOTE = "Service de recrutement-sélection proposé conformément à l'enregistrement régional (Bruxelles, Wallonie, Flandre).";
 const LAUNCH_CODE = "FONDATEUR50";
-/* Lancement gratuit : changer la date ici suffit. Après cette date, les prix normaux reviennent. */
-const FREE_UNTIL = "2027-06-30", FREE_LABEL = "jusqu'au 30 juin 2027";
-const FREE = Date.now() < Date.parse(FREE_UNTIL+"T23:59:59");
+const FREE_LABEL = "";
+/* Décision du 28/12/2026 : pas de lancement gratuit, ni d'annonce offerte. */
+const FREE = false;
+/* Option Shortlist désactivée tant que l'enregistrement d'agence de recrutement n'est pas vérifié. */
+const SHORTLIST = false;
 const BOOST_DAYS = 7;
-const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
-const codeOk = () => FREE || pub.code.trim().toUpperCase()===LAUNCH_CODE;
+const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",plan:"essentiel",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
+const codeOk = () => FREE;
 function pubTotal(){const base=PLANS[pub.plan].price, disc=codeOk()?base:0, itw=(!FREE&&pub.interview)?ITW:0;
   const ht=base-disc+itw; const tva=Math.round(ht*21)/100; return {base,disc,itw,ht,tva,ttc:Math.round((ht+tva)*100)/100};}
 function payLabel(){const tt=pubTotal().ttc; return tt>0?`${t("pay")} ${eur(tt)}`:(LANG==="nl"?"Gratis publiceren":"Publier gratuitement");}
@@ -345,7 +352,7 @@ const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
-  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:(pub.plan==="boost"||x)?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
+  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
@@ -390,14 +397,14 @@ function viewPublish(){
       <label class="check"><input type="checkbox" id="p-tips" data-k="tips"${pub.tips?" checked":""}> Pourboires</label></div>
     <div class="fld" id="f-perk"><label for="p-perk">Autre avantage <span style="font-weight:500;color:var(--muted)">(facultatif)</span></label><input id="p-perk" type="text" data-k="perk" maxlength="40" value="${esc(pub.perk)}" placeholder="Ex. Repas offert, Prime de fin d'année"><span class="hint">Un seul avantage, 40 caractères maximum.</span></div>`;
   if(s===3){ body=`
-    <fieldset class="fld"><legend>Choisissez votre formule <span style="font-weight:500;color:var(--muted)">${FREE?"(gratuit pendant le lancement)":"(prix HTVA)"}</span></legend><div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan"><input type="radio" name="p-plan" id="plan-${k}" value="${k}"${pub.plan===k?" checked":""}><label for="plan-${k}"><b>${p.name}</b><span class="price">${FREE?`<s style="font-size:.9rem;color:var(--muted)">${p.price} €</s> 0 €`:`${p.price} €`}</span><span class="desc">${p.desc}</span></label></div>`).join("")}</div></fieldset>
+    <fieldset class="fld"><legend>Choisissez votre formule <span style="font-weight:500;color:var(--muted)">${FREE?"(gratuit pendant le lancement)":"(prix HTVA)"}</span></legend><div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan"><input type="radio" name="p-plan" id="plan-${k}" value="${k}"${pub.plan===k?" checked":""}><label for="plan-${k}"><b>${planTitle(p)}</b><span class="price">${FREE?`<s style="font-size:.9rem;color:var(--muted)">${p.price} €</s> 0 €`:`${p.price} €`}</span><span class="desc">${p.desc}</span></label></div>`).join("")}</div></fieldset>
     <div class="row2" id="shiftFields"${pub.plan==="extra"?"":" hidden"}>
       <div class="fld" id="f-sdate"><label for="p-sdate">Date du shift *</label><input id="p-sdate" type="date" data-k="shiftDate" min="${todayISO()}" value="${esc(pub.shiftDate)}"></div>
       <div class="fld" id="f-stime"><label for="p-stime">Horaire du shift *</label><input id="p-stime" type="text" data-k="shiftTime" maxlength="30" placeholder="Ex. 18 h – 1 h" value="${esc(pub.shiftTime)}"></div>
     </div>
-    ${FREE?"":`<div class="addon"><label class="check"><input type="checkbox" id="p-itw" data-k="interview"${pub.interview?" checked":""}> <span><b>Option Shortlist, +${ITW} € HTVA.</b><br>${ITW_TXT}.</span></label></div>`}
-    <p class="note" id="guarNote"${pub.plan==="extra"?" hidden":""}><b>${GUARANTEE.split(" : ")[0]} :</b> ${GUARANTEE.split(" : ")[1]}</p>
-    ${FREE?`<p class="launch" role="note"><b>Lancement :</b> publication gratuite ${FREE_LABEL}. Aucun paiement demandé.</p>`:`<div class="fld" id="f-code" style="max-width:320px"><label for="p-code">Code de lancement</label><input id="p-code" type="text" data-k="code" value="${esc(pub.code)}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Facultatif"><span class="hint" id="codeHint" aria-live="polite">${codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."}</span></div>`}
+    ${(FREE||!SHORTLIST)?"":`<div class="addon"><label class="check"><input type="checkbox" id="p-itw" data-k="interview"${pub.interview?" checked":""}> <span><b>Option Shortlist, +${ITW} € HTVA.</b><br>${ITW_TXT}.</span></label></div>`}
+    <p class="note" id="guarNote"${["essentiel","boost"].includes(pub.plan)?"":" hidden"}><b>${GUARANTEE.split(" : ")[0]} :</b> ${GUARANTEE.split(" : ")[1]}</p>
+    ${FREE?`<p class="launch" role="note"><b>Lancement :</b> publication gratuite.</p>`:""}
     <fieldset class="fld" id="payMethod"${pubTotal().ttc>0?"":" hidden"}><legend>Moyen de paiement</legend><div class="seg"><input type="radio" name="p-method" id="pm-0" value="bancontact"${pub.method==="bancontact"?" checked":""}><label for="pm-0">Bancontact</label><input type="radio" name="p-method" id="pm-1" value="carte"${pub.method==="carte"?" checked":""}><label for="pm-1">Carte Visa / Mastercard</label></div></fieldset>
     <div class="total" id="totals">${totalsHtml()}</div>
     ${FREE?"":`<p class="paynote"><span class="paylogos"><span>Bancontact</span><span>VISA</span><span>MC</span></span> Paiement Bancontact / carte (démo). Aucun débit réel. Facture avec n° TVA envoyée par email.</p>`}`;}
@@ -415,10 +422,10 @@ function viewPublish(){
 }
 function updatePreview(){const p=$("#pubPreview"); if(p){p.innerHTML=jobCard(previewJob()); p.querySelector("a").removeAttribute("href");}
   const tt=$("#totals"); if(tt){tt.innerHTML=totalsHtml(); const pb=$("#payBtn"); if(pb&&!pub.paying) pb.textContent=payLabel();
-    const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=pub.plan==="extra";
+    const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
     const ch=$("#codeHint"); if(ch){ch.textContent=codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."; ch.style.color=codeOk()?"var(--sage)":""; ch.style.fontWeight=codeOk()?"700":"";}}}
-function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",urgent:"",done:null,interview:false,lastItw:false,plan:"boost",shiftDate:"",shiftTime:""});}
+function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
 function bindPublish(){
   const again=$("#pubAgain"); if(again){again.onclick=()=>{resetPub();render();window.scrollTo(0,0);};return;}
   const form=$("#pubForm"); updatePreview();
@@ -462,7 +469,7 @@ function bindPublish(){
     pub.paying=true; render();
     setTimeout(()=>{
       const pj=previewJob(), free=codeOk();
-      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,
+      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,maxApps:pub.plan==="essentiel"?SILVER_MAX:0,
         desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:[],profile:[],phoneEmp:pub.phone});
       if(pub.cityChoice===CITY_OTHER && !PROV[j.city]) PROV[j.city]=pub.cityProv;
       jobs.push(j); pub.paying=false; pub.done=j; pub.lastItw=pub.interview;
@@ -473,43 +480,34 @@ function bindPublish(){
 }
 
 /* ---------- Pricing ---------- */
-const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","30 jours pour l'Annonce et l'Annonce Boost (épinglée en tête de liste les 7 premiers jours). L'Extra urgent 72 h expire automatiquement après 72 h."],
- ["Combien coûte une annonce ?","Annonce 69 € HTVA, Annonce Boost 99 € HTVA, Extra urgent 72 h 29 € HTVA. Option Shortlist : +290 € HTVA. TVA 21 % en sus."],
- ["Qu'est-ce que l'Extra urgent 72 h ?","Pour remplacer quelqu'un ce soir ou ce week-end : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 72 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
- ["Quelle est la Garantie "+BRAND+" ?","Moins de 5 candidatures en 7 jours ? Votre annonce (Annonce ou Annonce Boost) est prolongée gratuitement de 30 jours, sans démarche de votre part."],
+const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","30 jours pour l'Annonce Silver et l'Annonce Gold (épinglée en tête de liste les 7 premiers jours). L'Annonce Bronze, pour les urgences, expire automatiquement après 72 h."],
+ ["Combien coûte une annonce ?","Annonce Bronze (urgence 72 h) 49 € HTVA, Annonce Silver 89 € HTVA (jusqu'à 20 candidatures reçues par e-mail, garantie), Annonce Gold 149 € HTVA (badge Gold, candidatures illimitées, garantie). TVA 21 % en sus."],
+ ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un ce soir ou ce week-end : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 72 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
+ ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
  ["Comment fonctionne l'option Shortlist ?",`${ITW_TXT}, avec un compte rendu pour chacun. ${ITW} € HTVA par annonce. ${REG_NOTE}`],
- ["Comment profiter de l'offre de lancement ?",`Gratuit 3 mois pour les 50 premiers établissements : saisissez le code ${LAUNCH_CODE} à l'étape 3 de la publication. L'annonce est offerte, seule l'option Shortlist reste payante.`],
  ["Les candidats doivent-ils créer un compte ?","Non. Ils postulent en 30 secondes avec prénom, téléphone, statut et commune, ou directement via WhatsApp. C'est gratuit pour eux."],
  ["Puis-je publier un flexi-job ou un job étudiant ?","Oui. Choisissez Flexi-job, Étudiant ou Extra comme type de contrat. Les candidats peuvent filtrer sur ces statuts."],
  ["Recevrai-je une facture ?","Oui, une facture conforme avec numéro de TVA (21 %) est envoyée par email après chaque paiement Bancontact ou carte. Les prix sont indiqués HTVA."]];
-if(FREE){
-  const ans={"Combien coûte une annonce ?":`Rien pendant le lancement : la publication est gratuite ${FREE_LABEL}. Ensuite, vous achèterez des packs de crédits, utilisables quand vous en avez besoin.`,
-    "Comment profiter de l'offre de lancement ?":`Rien à faire : créez votre compte employeur et publiez. C'est gratuit ${FREE_LABEL}.`,
-    "Recevrai-je une facture ?":"Pendant le lancement, rien n'est facturé. Les packs de crédits seront facturés avec TVA (21 %)."};
-  for(let i=FAQ.length-1;i>=0;i--){ if(FAQ[i][0]==="Comment fonctionne l'option Shortlist ?") FAQ.splice(i,1); else if(ans[FAQ[i][0]]) FAQ[i][1]=ans[FAQ[i][0]]; }
-  FAQ.splice(2,0,["Que se passe-t-il après le lancement ?","Vous achetez un pack de crédits (par exemple 10 crédits) et vous l'utilisez au besoin : 1 crédit = 1 annonce classique, les formules mises en avant coûtent plus de crédits. Vos annonces déjà publiées restent en ligne jusqu'à leur fin."],
-    ["Pourquoi faut-il un compte employeur ?","Pour garantir des offres réelles : chaque établissement a son compte et les annonces sont vérifiées avant publication. Les candidats, eux, postulent sans compte."]);
-}
+if(!SHORTLIST){ const k=FAQ.findIndex(f=>f[0]==="Comment fonctionne l'option Shortlist ?"); if(k>=0) FAQ.splice(k,1); }
 const CONTACT = (subj) => `mailto:contact@horecrew.be?subject=${encodeURIComponent(subj)}`;
 function viewPricing(){
-  const card=(k,hot,extra)=>{const p=PLANS[k];return `<div class="pcard${hot?" hot":""}">${hot?'<span class="flag">Le plus choisi</span>':""}<h3>${p.name}</h3>
+  const card=(k,hot,extra)=>{const p=PLANS[k];return `<div class="pcard${hot?" hot":""}">${hot?'<span class="flag">Le plus choisi</span>':""}<h3>${planTitle(p)}</h3>
     <div class="amount">${FREE?`0 € <small>au lieu de ${p.price} € HTVA</small>`:`${p.price} € <small>HTVA</small>`}</div><ul>${extra.map(x=>`<li>${x}</li>`).join("")}</ul>
     <a class="btn ${hot?"btn-primary":"btn-ghost"} btn-block" href="#publier" data-plan="${k}">${FREE?"Publier gratuitement":t("choose")}</a></div>`;};
   return `<div class="wrap page">
-    <div class="launch" role="note">${FREE?`<b>Lancement :</b> publier une annonce est <b>gratuit ${FREE_LABEL}</b>. Il suffit de créer votre compte employeur.`:`<b>Offre de lancement :</b> gratuit 3 mois pour les 50 premiers établissements. Code <b>${LAUNCH_CODE}</b> à l'étape 3.`}</div>
-    <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : des packs de crédits, utilisables quand vous en avez besoin. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce. Candidatures illimitées, sans commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
+    <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
     <div class="price-grid">
-      ${card("essentiel",false,["30 jours en ligne","Candidatures illimitées","Contact par téléphone et WhatsApp","Garantie "+BRAND+" incluse"])}
-      ${card("boost",true,["30 jours en ligne","7 jours en tête de liste","Badge Urgent","Alerte WhatsApp aux candidats"])}
       ${card("extra",false,["Pour un shift ce soir / ce week-end","Date et horaire du shift","Badge Urgent","Expire automatiquement après 72 h"])}
+      ${card("essentiel",true,["30 jours en ligne","Jusqu'à 20 candidatures","Candidatures reçues par e-mail","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","7 jours en tête de liste","Badge Gold","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
     </div>
-    <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Moins de 5 candidatures en 7 jours ? Votre annonce est prolongée gratuitement de 30 jours.</span></div>
-    ${FREE?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>
+    <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement de 10 jours.</span></div>
+    ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>
       <h2 id="svcT">Pas le temps de trier ? On interviewe pour vous.</h2>
       <p style="opacity:.9">${ITW_TXT}.</p>
       <p style="font-size:.78rem;opacity:.75">${REG_NOTE}</p></div>
       <div style="display:grid;gap:12px"><div class="amount">+${ITW} € <small style="color:var(--bg);opacity:.75">HTVA par annonce</small></div><a class="btn" href="#publier" data-itw="1">Ajouter à mon annonce</a></div></section>`}
-    ${FREE?`<div class="soon"><span><b>Après le lancement : les packs de crédits.</b> Achetez un pack (par ex. 10 crédits) et utilisez-le au besoin : 1 crédit = 1 annonce classique.</span><a class="btn btn-ghost btn-sm" href="${CONTACT("Packs de crédits "+BRAND)}">Être prévenu</a></div>`:`<div class="soon"><span><b>Bientôt :</b> abonnement illimité pour groupes & chaînes.</span><a class="btn btn-ghost btn-sm" href="${CONTACT("Abonnement groupes & chaînes "+BRAND)}">Nous contacter</a></div>`}
+    <div class="soon"><span><b>Plusieurs établissements ?</b> Groupes et chaînes : contactez-nous pour un tarif adapté.</span><a class="btn btn-ghost btn-sm" href="${CONTACT("Tarif groupe "+BRAND)}">Nous contacter</a></div>
     <section class="faq" aria-labelledby="faqT"><h2 id="faqT" style="font-size:1.5rem;margin-bottom:6px">${t("faq")}</h2>
       ${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
     <section class="card" aria-label="Informations légales" style="display:grid;gap:8px;font-size:.9rem;color:var(--ink-2)"><h2 style="font-size:1.1rem;color:var(--ink)">Mentions légales & RGPD</h2>
@@ -544,7 +542,7 @@ function viewCandidates(j){
     <a class="back" href="#employeur">${ICON.back} ${t("my_title")}</a>
     <div style="display:grid;gap:6px"><span class="eyebrow">${esc(j.company)} · ${esc(j.city)}</span><h1 style="font-size:clamp(1.6rem,5vw,2.2rem)">${esc(j.title)}</h1><p style="color:var(--ink-2)">${list.length} ${t("candidates")}</p></div>
     ${(j.interview||itwAsked.has(String(j.id)))?`<p class="inline-confirm" role="status">Shortlist activée : notre recruteur interviewe les candidats et vous présente les 3 meilleurs en 7 jours.${j.interview?"":` +${ITW} € HTVA sur votre prochaine facture.`}</p>`
-      :FREE?"":`<div class="addon" style="display:grid;gap:10px"><p><b>Pas le temps d'appeler tout le monde ?</b> Option Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.</p><button type="button" class="btn btn-ghost btn-sm" style="justify-self:start" data-itw-ask="${j.id}">${t("ask_itw")} (+${ITW} € HTVA)</button></div>`}
+      :(FREE||!SHORTLIST)?"":`<div class="addon" style="display:grid;gap:10px"><p><b>Pas le temps d'appeler tout le monde ?</b> Option Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.</p><button type="button" class="btn btn-ghost btn-sm" style="justify-self:start" data-itw-ask="${j.id}">${t("ask_itw")} (+${ITW} € HTVA)</button></div>`}
     ${list.length?`<div class="cand-list" style="display:grid;gap:12px">${list.map((a,i)=>{const key=j.id+"-"+a.at;return `<div class="cand${a.fresh?" fresh":""}" data-testid="cand">
       <div class="cand-head"><span class="avatar" aria-hidden="true">${initials(a.name)}</span><div style="min-width:0;flex:1"><h3 style="font-size:1.1rem">${esc(a.name)} ${a.fresh?'<span class="tag b-house">Nouveau</span>':""}</h3>
         <p style="font-size:.88rem;color:var(--ink-2)"><b>${esc(a.statut||"–")}</b> · ${esc(a.commune||"–")} · ${esc(a.exp)} · ${esc(a.avail)} · ${(a.langs||[]).map(esc).join(" / ")||"–"}${a.cv?" · CV : "+esc(a.cv):""}</p></div>

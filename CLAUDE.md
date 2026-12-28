@@ -19,10 +19,11 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 | 2026-12-22 | Flexi-jobs et jobs étudiants classés avec les extras. Un CDI urgent reste dans les emplois, avec un badge Urgent. |
 | 2026-12-24 | Méthode Git : une branche par fonctionnalité, Pull Request vers `main`, versions taguées (voir `docs/methode-de-travail.md`). |
 | 2026-12-24 | Compte GitHub renommé `luffy-AI-21` → `Julien-fdz`. Projet : à terme dans une organisation au nom de la future société ; l'adresse définitive sera horecrew.be. |
-| 2026-12-24 | **Lancement gratuit jusqu'au 30 juin 2027** (constante `FREE_UNTIL`). Compte employeur obligatoire, annonces vérifiées. Shortlist retirée pendant le lancement. |
-| 2026-12-24 | Modèle payant ensuite : **packs de crédits** (ex. 1 crédit = annonce classique, 5 crédits = annonce express). Voir `docs/modele-economique.md`. |
-| 2026-12-24 | Ordre des chantiers : Supabase, domaine, pages légales, lancement. Mollie à la fin de la période gratuite. |
+| 2026-12-24 | ~~Lancement gratuit jusqu'au 30 juin 2027~~ (annulé le 2026-12-29). Compte employeur obligatoire, annonces vérifiées. |
+| 2026-12-24 | ~~Packs de crédits~~ (remplacés le 2026-12-29) (ex. 1 crédit = annonce classique, 5 crédits = annonce express). Voir `docs/modele-economique.md`. |
+| 2026-12-24 | Ordre des chantiers : Supabase, domaine, pages légales, lancement. Mollie dès le lancement (plus de période gratuite). |
 | 2026-12-28 | Protéger le dépôt : passage en **privé** et publication avec **Cloudflare Pages** (gratuit, compatible horecrew.be), avant ou avec l'étape domaine. Fiche : `docs/fonctionnalites/depot-prive-cloudflare.md` (PR #19). |
+| 2026-12-29 | **Tarifs à l'annonce, sans gratuité** : Bronze *urgence* 49 € (72 h), Silver 89 € (30 j, 20 candidatures max par e-mail, sans WhatsApp, garantie, « le plus choisi »), Gold 149 € (30 j, 7 j en tête, badge Gold, illimité, garantie). Garantie : +10 jours si aucune candidature. Shortlist masquée (`SHORTLIST=false`). Voir `docs/modele-economique.md`. |
 
 ## Règles de travail
 

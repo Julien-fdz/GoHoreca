@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.0] - 2026-12-29
+
+### Modifié
+- Nouveaux tarifs, payés à l'annonce, sans gratuité au lancement :
+  - **Annonce Bronze** *urgence*, 49 € : badge Urgent, expiration automatique après 72 h.
+  - **Annonce Silver**, 89 €, la plus choisie : 30 jours, jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew.
+  - **Annonce Gold**, 149 € : 30 jours, 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew.
+- Garantie Horecrew : sans candidature pendant la durée de l'annonce (Silver ou Gold), elle est prolongée gratuitement de 10 jours.
+- Badge « ★ Gold » et contour doré pour les annonces Gold.
+
+### Supprimé
+- Lancement gratuit, code FONDATEUR50, annonce offerte.
+- Bouton WhatsApp sur les annonces Silver (contact par e-mail uniquement).
+
 ## [0.4.12] - 2026-12-28
 
 ### Modifié
