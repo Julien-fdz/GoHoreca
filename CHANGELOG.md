@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.11] - 2026-12-28
+
+### Modifié
+- Publication d'une offre : urgence « Recherche normale » (au lieu de « Pas urgent »), et deux nouveaux choix, « Cette semaine » et « Dès que possible ».
+- La puce de la page d'accueil s'appelle simplement « Urgent » et regroupe toutes les offres urgentes.
+
 ## [0.4.10] - 2026-12-28
 
 ### Ajouté
