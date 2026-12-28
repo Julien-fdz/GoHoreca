@@ -168,6 +168,14 @@ fieldset.fld legend{padding:0;margin-bottom:6px}
 .seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
 .row2{display:grid;gap:14px}
+.pay-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.pay-word{font-weight:700;color:var(--ink-2)}
+.pay-amount{position:relative;display:inline-flex;align-items:center}
+.fld .pay-amount input{width:130px;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 30px 10px 14px;font-size:1rem}
+.pay-amount span{position:absolute;right:12px;color:var(--muted);font-weight:700;pointer-events:none}
+.pay-row select{min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-size:1rem;flex:1 1 150px}
+.fld.err .pay-amount input{border-color:var(--accent)}
+@media (max-width:420px){.fld .pay-amount input{width:108px}.pay-row{gap:6px}}
 .check{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer;font-size:.93rem}
 .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent)}
 .file{border:1.5px dashed var(--line);border-radius:12px;padding:14px;background:var(--surface)}

@@ -311,7 +311,7 @@ const LAUNCH_CODE = "FONDATEUR50";
 const FREE_UNTIL = "2027-06-30", FREE_LABEL = "jusqu'au 30 juin 2027";
 const FREE = Date.now() < Date.parse(FREE_UNTIL+"T23:59:59");
 const BOOST_DAYS = 7;
-const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",unit:"brut / mois",city:"Bruxelles",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
+const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
 const codeOk = () => FREE || pub.code.trim().toUpperCase()===LAUNCH_CODE;
 function pubTotal(){const base=PLANS[pub.plan].price, disc=codeOk()?base:0, itw=(!FREE&&pub.interview)?ITW:0;
   const ht=base-disc+itw; const tva=Math.round(ht*21)/100; return {base,disc,itw,ht,tva,ttc:Math.round((ht+tva)*100)/100};}
@@ -322,6 +322,19 @@ const emailOk = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const todayISO = () => {const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10);};
 function shiftLabel(){ if(!pub.shiftDate) return ""; const d=new Date(pub.shiftDate+"T12:00:00");
   return d.toLocaleDateString("fr-BE",{weekday:"short",day:"2-digit",month:"2-digit"})+(pub.shiftTime.trim()?", "+pub.shiftTime.trim():""); }
+const PAY_UNITS = ["brut / heure","net / heure","brut / mois","net / mois","par prestation"];
+const payNum = v => { const t=String(v||"").replace(/[\s\u202f€]/g,"").replace(",","."); return /^\d+(\.\d{1,2})?$/.test(t) ? parseFloat(t) : NaN; };
+const payFmt = n => (n>=100 && n%1===0) ? n.toLocaleString("fr-BE") : n.toLocaleString("fr-BE",{minimumFractionDigits:2,maximumFractionDigits:2});
+function payCheck(){ /* renvoie {pay, err} à partir des champs du formulaire */
+  const a=pub.payMin.trim(), b=pub.payMax.trim(), range=pub.payMode==="fourchette";
+  if(!a && (!range || !b)) return {pay:"",err:""};
+  const x=payNum(a), y=payNum(b);
+  if(!a || !(x>0)) return {pay:"",err:range?"Indiquez le montant minimum (ex. 2 400).":"Indiquez un montant valide (ex. 2 600 ou 15,50)."};
+  if(!range) return {pay:payFmt(x)+" €",err:""};
+  if(!b || !(y>0)) return {pay:payFmt(x)+" €",err:"Indiquez le montant maximum (ex. 2 900)."};
+  if(y<=x) return {pay:payFmt(x)+" €",err:"Le montant maximum doit être plus élevé que le minimum."};
+  return {pay:payFmt(x)+" – "+payFmt(y)+" €",err:""};
+}
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
   pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:(pub.plan==="boost"||x)?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,boost:pub.plan==="boost"};}
@@ -340,10 +353,17 @@ function viewPublish(){
     </div>
     <fieldset class="fld"><legend>Type de contrat</legend>${seg("p-contract",CONTRACTS,"radio",pub.contract)}</fieldset>
     <fieldset class="fld"><legend>Horaire</legend><div class="seg">${Object.entries(SCHEDULES).map(([k,v],i)=>`<input type="radio" name="p-schedule" id="p-sch-${i}" value="${k}"${pub.schedule===k?" checked":""}><label for="p-sch-${i}">${v}</label>`).join("")}</div></fieldset>
-    <div class="row2">
-      <div class="fld"><label for="p-pay">Salaire ou taux indicatif</label><input id="p-pay" type="text" data-k="pay" value="${esc(pub.pay)}" placeholder="Ex. 2 600 € ou 15,50 €"></div>
-      <div class="fld"><label for="p-unit">Base</label><select id="p-unit" data-k="unit">${["brut / mois","brut / heure","net / heure"].map(u=>`<option${pub.unit===u?" selected":""}>${u}</option>`).join("")}</select></div>
-    </div>
+    <fieldset class="fld" id="f-pay"><legend>Salaire indicatif</legend>
+      ${seg("p-paymode",["Montant fixe","Fourchette"],"radio",pub.payMode==="fourchette"?"Fourchette":"Montant fixe")}
+      <div class="pay-row">
+        <span class="pay-word" id="payWordFrom"${pub.payMode==="fourchette"?"":" hidden"}>Entre</span>
+        <span class="pay-amount"><input id="p-pay-min" type="text" inputmode="decimal" data-k="payMin" value="${esc(pub.payMin)}" placeholder="${pub.payMode==="fourchette"?"2 400":"2 600"}" aria-label="${pub.payMode==="fourchette"?"Montant minimum":"Montant"}"><span aria-hidden="true">€</span></span>
+        <span class="pay-word" id="payWordAnd"${pub.payMode==="fourchette"?"":" hidden"}>et</span>
+        <span class="pay-amount" id="payMaxWrap"${pub.payMode==="fourchette"?"":" hidden"}><input id="p-pay-max" type="text" inputmode="decimal" data-k="payMax" value="${esc(pub.payMax)}" placeholder="2 900" aria-label="Montant maximum"><span aria-hidden="true">€</span></span>
+        <select id="p-unit" data-k="unit" aria-label="Base du salaire">${PAY_UNITS.map(u=>`<option${pub.unit===u?" selected":""}>${u}</option>`).join("")}</select>
+      </div>
+      <span class="hint">Facultatif, mais les annonces avec un salaire reçoivent plus de candidatures. Ex. 15,50 € brut / heure, ou entre 2 400 € et 2 900 € brut / mois.</span>
+    </fieldset>
     <fieldset class="fld"><legend>Urgence</legend><div class="seg">${[["","Pas urgent"],["soir","Ce soir"],["weekend","Ce week-end"]].map(([v,l],i)=>`<input type="radio" name="p-urgent" id="p-urg-${i}" value="${v}"${pub.urgent===v?" checked":""}><label for="p-urg-${i}">${l}</label>`).join("")}</div></fieldset>
     <div class="fld"><label for="p-desc">Description courte</label><textarea id="p-desc" data-k="desc" placeholder="L'établissement, l'équipe, les missions, ce que vous offrez.">${esc(pub.desc)}</textarea></div>`;
   if(s===2) body=`
@@ -385,19 +405,26 @@ function updatePreview(){const p=$("#pubPreview"); if(p){p.innerHTML=jobCard(pre
     const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=pub.plan==="extra";
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
     const ch=$("#codeHint"); if(ch){ch.textContent=codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."; ch.style.color=codeOk()?"var(--sage)":""; ch.style.fontWeight=codeOk()?"700":"";}}}
-function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",desc:"",urgent:"",done:null,interview:false,lastItw:false,plan:"boost",shiftDate:"",shiftTime:""});}
+function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",urgent:"",done:null,interview:false,lastItw:false,plan:"boost",shiftDate:"",shiftTime:""});}
 function bindPublish(){
   const again=$("#pubAgain"); if(again){again.onclick=()=>{resetPub();render();window.scrollTo(0,0);};return;}
   const form=$("#pubForm"); updatePreview();
   form.addEventListener("input",e=>{const el=e.target;
     if(el.dataset.k) pub[el.dataset.k]= el.type==="checkbox"?el.checked:el.value;
     if(el.name==="p-contract") pub.contract=el.value; if(el.name==="p-schedule") pub.schedule=el.value;
+    if(el.name==="p-paymode"){ pub.payMode=el.value==="Fourchette"?"fourchette":"fixe"; const r=pub.payMode==="fourchette";
+      ["payWordFrom","payWordAnd","payMaxWrap"].forEach(id=>{const n=$("#"+id); if(n) n.hidden=!r;});
+      const mi=$("#p-pay-min"); if(mi){mi.placeholder=r?"2 400":"2 600"; mi.setAttribute("aria-label",r?"Montant minimum":"Montant");} }
+    if(["p-pay-min","p-pay-max","p-paymode","p-unit"].includes(el.id)||el.name==="p-paymode"){ pub.pay=payCheck().pay; setErr("f-pay",""); }
     if(el.name==="p-urgent") pub.urgent=el.value; if(el.name==="p-plan") pub.plan=el.value; if(el.name==="p-method") pub.method=el.value;
     const errFld={"p-code":"f-code","p-sdate":"f-sdate","p-stime":"f-stime","p-title":"f-title","p-company":"f-company","p-phone":"f-pphone","p-email":"f-pemail"}[el.id]; if(errFld) setErr(errFld,"");
     updatePreview();});
   const prev=$("#prevStep"); if(prev) prev.onclick=()=>{pub.step--;render();window.scrollTo(0,0);};
   form.addEventListener("submit",e=>{e.preventDefault();
-    if(pub.step===1){ setErr("f-title",pub.title.trim()?"":"Indiquez l'intitulé du poste."); if(!pub.title.trim()){$("#p-title").focus();return;} }
+    if(pub.step===1){ const pc=payCheck(); setErr("f-title",pub.title.trim()?"":"Indiquez l'intitulé du poste."); setErr("f-pay",pc.err);
+      if(!pub.title.trim()){$("#p-title").focus();return;}
+      if(pc.err){ (pc.err.includes("maximum")?$("#p-pay-max"):$("#p-pay-min")).focus(); return; }
+      pub.pay=pc.pay; }
     if(pub.step===2){ const okC=!!pub.company.trim(), okP=phoneOk(pub.phone), okE=emailOk(pub.email.trim());
       setErr("f-company",okC?"":"Indiquez le nom de l'établissement."); setErr("f-pphone",okP?"":"Indiquez un numéro valide pour être rappelé, par ex. +32 2 123 45 67.");
       setErr("f-pemail",okE?"":"Adresse email invalide (ex. contact@brasserie.be).");
@@ -412,7 +439,7 @@ function bindPublish(){
     pub.paying=true; render();
     setTimeout(()=>{
       const pj=previewJob(), free=codeOk();
-      const j=Object.assign(pj,{id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,
+      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,
         desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:[],profile:[],phoneEmp:pub.phone});
       jobs.push(j); pub.paying=false; pub.done=j; pub.lastItw=pub.interview;
       toast(pubTotal().ttc>0?"Paiement accepté. Annonce publiée.":"Annonce publiée gratuitement.");
