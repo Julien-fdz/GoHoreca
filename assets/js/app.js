@@ -311,7 +311,7 @@ const LAUNCH_CODE = "FONDATEUR50";
 const FREE_UNTIL = "2027-06-30", FREE_LABEL = "jusqu'au 30 juin 2027";
 const FREE = Date.now() < Date.parse(FREE_UNTIL+"T23:59:59");
 const BOOST_DAYS = 7;
-const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
+const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,plan:"boost",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
 const codeOk = () => FREE || pub.code.trim().toUpperCase()===LAUNCH_CODE;
 function pubTotal(){const base=PLANS[pub.plan].price, disc=codeOk()?base:0, itw=(!FREE&&pub.interview)?ITW:0;
   const ht=base-disc+itw; const tva=Math.round(ht*21)/100; return {base,disc,itw,ht,tva,ttc:Math.round((ht+tva)*100)/100};}
@@ -335,6 +335,9 @@ function payCheck(){ /* renvoie {pay, err} à partir des champs du formulaire */
   if(y<=x) return {pay:payFmt(x)+" €",err:"Le montant maximum doit être plus élevé que le minimum."};
   return {pay:payFmt(x)+" – "+payFmt(y)+" €",err:""};
 }
+const CITY_OTHER = "__autre";
+const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return t ? t.charAt(0).toUpperCase()+t.slice(1) : ""; };
+function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
   pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:(pub.plan==="boost"||x)?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,boost:pub.plan==="boost"};}
@@ -349,7 +352,11 @@ function viewPublish(){
     <div class="fld" id="f-title"><label for="p-title">Intitulé du poste *</label><input id="p-title" type="text" data-k="title" value="${esc(pub.title)}" placeholder="Ex. Chef de partie, Serveur·euse, Barista"></div>
     <div class="row2">
       <div class="fld"><label for="p-cat">Catégorie</label><select id="p-cat" data-k="cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${pub.cat===k?" selected":""}>${v}</option>`).join("")}</select></div>
-      <div class="fld"><label for="p-city">Ville *</label><select id="p-city" data-k="city">${Object.keys(PROV).sort((a,b)=>a.localeCompare(b,"fr")).map(c=>`<option${pub.city===c?" selected":""}>${c}</option>`).join("")}</select></div>
+      <div class="fld"><label for="p-city">Ville *</label><select id="p-city" data-k="cityChoice">${Object.keys(PROV).sort((a,b)=>a.localeCompare(b,"fr")).map(c=>`<option${pub.cityChoice===c?" selected":""}>${c}</option>`).join("")}<option value="${CITY_OTHER}"${pub.cityChoice===CITY_OTHER?" selected":""}>Autre ville…</option></select></div>
+    </div>
+    <div class="row2" id="cityOtherRow"${pub.cityChoice===CITY_OTHER?"":" hidden"}>
+      <div class="fld" id="f-city-other"><label for="p-city-other">Nom de la ville *</label><input id="p-city-other" type="text" data-k="cityOther" maxlength="40" autocomplete="address-level2" value="${esc(pub.cityOther)}" placeholder="Ex. Tournai, Verviers, Dinant"></div>
+      <div class="fld" id="f-city-prov"><label for="p-city-prov">Province *</label><select id="p-city-prov" data-k="cityProv"><option value="">Choisir la province</option>${PROVINCES.map(v=>`<option${pub.cityProv===v?" selected":""}>${v}</option>`).join("")}</select></div>
     </div>
     <fieldset class="fld"><legend>Type de contrat</legend>${seg("p-contract",CONTRACTS,"radio",pub.contract)}</fieldset>
     <fieldset class="fld"><legend>Horaire</legend><div class="seg">${Object.entries(SCHEDULES).map(([k,v],i)=>`<input type="radio" name="p-schedule" id="p-sch-${i}" value="${k}"${pub.schedule===k?" checked":""}><label for="p-sch-${i}">${v}</label>`).join("")}</div></fieldset>
@@ -416,13 +423,22 @@ function bindPublish(){
       ["payWordFrom","payWordAnd","payMaxWrap"].forEach(id=>{const n=$("#"+id); if(n) n.hidden=!r;});
       const mi=$("#p-pay-min"); if(mi){mi.placeholder=r?"2 400":"2 600"; mi.setAttribute("aria-label",r?"Montant minimum":"Montant");} }
     if(["p-pay-min","p-pay-max","p-paymode","p-unit"].includes(el.id)||el.name==="p-paymode"){ pub.pay=payCheck().pay; setErr("f-pay",""); }
+    if(["p-city","p-city-other","p-city-prov"].includes(el.id)){ const o=pub.cityChoice===CITY_OTHER; const row=$("#cityOtherRow"); if(row) row.hidden=!o;
+      if(el.id==="p-city" && o){ const ci=$("#p-city-other"); if(ci) ci.focus(); }
+      syncCity(); setErr("f-city-other",""); setErr("f-city-prov",""); }
     if(el.name==="p-urgent") pub.urgent=el.value; if(el.name==="p-plan") pub.plan=el.value; if(el.name==="p-method") pub.method=el.value;
     const errFld={"p-code":"f-code","p-sdate":"f-sdate","p-stime":"f-stime","p-title":"f-title","p-company":"f-company","p-phone":"f-pphone","p-email":"f-pemail"}[el.id]; if(errFld) setErr(errFld,"");
     updatePreview();});
   const prev=$("#prevStep"); if(prev) prev.onclick=()=>{pub.step--;render();window.scrollTo(0,0);};
   form.addEventListener("submit",e=>{e.preventDefault();
     if(pub.step===1){ const pc=payCheck(); setErr("f-title",pub.title.trim()?"":"Indiquez l'intitulé du poste."); setErr("f-pay",pc.err);
+      let cityErr=false;
+      if(pub.cityChoice===CITY_OTHER){ const okN=cityName(pub.cityOther).length>=2, okP=!!pub.cityProv;
+        setErr("f-city-other",okN?"":"Indiquez le nom de la ville."); setErr("f-city-prov",okP?"":"Choisissez la province.");
+        cityErr=!okN||!okP; if(pub.title.trim()&&cityErr){ (!okN?$("#p-city-other"):$("#p-city-prov")).focus(); } }
       if(!pub.title.trim()){$("#p-title").focus();return;}
+      if(cityErr) return;
+      syncCity();
       if(pc.err){ (pc.err.includes("maximum")?$("#p-pay-max"):$("#p-pay-min")).focus(); return; }
       pub.pay=pc.pay; }
     if(pub.step===2){ const okC=!!pub.company.trim(), okP=phoneOk(pub.phone), okE=emailOk(pub.email.trim());
@@ -441,6 +457,7 @@ function bindPublish(){
       const pj=previewJob(), free=codeOk();
       const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,
         desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:[],profile:[],phoneEmp:pub.phone});
+      if(pub.cityChoice===CITY_OTHER && !PROV[j.city]) PROV[j.city]=pub.cityProv;
       jobs.push(j); pub.paying=false; pub.done=j; pub.lastItw=pub.interview;
       toast(pubTotal().ttc>0?"Paiement accepté. Annonce publiée.":"Annonce publiée gratuitement.");
       render(); window.scrollTo(0,0);
