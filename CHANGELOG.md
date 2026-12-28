@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.8] - 2026-12-28
+
+### Ajouté
+- Page de suivi : étape « Dépôt privé et Cloudflare Pages », avec ses tâches.
+
 ## [0.4.7] - 2026-12-28
 
 ### Ajouté
