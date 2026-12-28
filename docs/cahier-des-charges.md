@@ -28,7 +28,7 @@ La maquette en ligne sert de cahier des charges visuel. Ce document en résume l
 | Formule | Prix | Durée | Avantages |
 | --- | --- | --- | --- |
 | Annonce Bronze *urgence* | 49 € | 72 h | Date et horaire du shift, badge Urgent, expiration automatique |
-| Annonce Silver | 89 € | 30 jours | Jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew |
+| Annonce Silver | 89 € | 14 jours | Jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew |
 | Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew |
 | Option Shortlist | masquée | par annonce | En attente de la vérification de l'enregistrement d'agence |
 
@@ -39,7 +39,7 @@ La maquette en ligne sert de cahier des charges visuel. Ce document en résume l
 
 - Tri des offres : d'abord les annonces Gold en tête de liste, ensuite les plus récentes.
 - Badge « Nouveau » pendant moins de 24 h.
-- Expiration après 30 jours, ou 72 h pour l'Annonce Bronze.
+- Expiration : 72 h (Bronze), 14 jours (Silver), 30 jours (Gold). Mêmes règles sur le site et dans l'app.
 - Données des candidats conservées 6 mois et transmises uniquement à l'employeur concerné.
 
 ## Exigences techniques

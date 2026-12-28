@@ -23,7 +23,7 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 | 2026-12-24 | ~~Packs de crédits~~ (remplacés le 2026-12-29) (ex. 1 crédit = annonce classique, 5 crédits = annonce express). Voir `docs/modele-economique.md`. |
 | 2026-12-24 | Ordre des chantiers : Supabase, domaine, pages légales, lancement. Mollie dès le lancement (plus de période gratuite). |
 | 2026-12-28 | Protéger le dépôt : passage en **privé** et publication avec **Cloudflare Pages** (gratuit, compatible horecrew.be), avant ou avec l'étape domaine. Fiche : `docs/fonctionnalites/depot-prive-cloudflare.md` (PR #19). |
-| 2026-12-29 | **Tarifs à l'annonce, sans gratuité** : Bronze *urgence* 49 € (72 h, seule formule avec WhatsApp), Silver 89 € (30 j, 20 candidatures max par e-mail, garantie, « le plus choisi »), Gold 149 € (30 j, 7 j en tête, badge Gold, illimité, garantie). Garantie : +10 jours si aucune candidature. Shortlist masquée (`SHORTLIST=false`). Voir `docs/modele-economique.md`. |
+| 2026-12-29 | **Tarifs à l'annonce, sans gratuité** : Bronze *urgence* 49 € (72 h, seule formule avec WhatsApp), Silver 89 € (14 j, 20 candidatures max par e-mail, garantie, « le plus choisi »), Gold 149 € (30 j, 7 j en tête, badge et contour dorés, illimité, garantie). Le site et l'app appliquent les mêmes règles selon la formule (champ `formule` : bronze, silver, gold). Garantie : +10 jours si aucune candidature. Shortlist masquée (`SHORTLIST=false`). Voir `docs/modele-economique.md`. |
 
 ## Règles de travail
 

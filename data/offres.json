@@ -1,5 +1,5 @@
 {
-  "_info": "Offres de démonstration (fictives). age_h = ancienneté en heures au chargement. En production, ce fichier sera remplacé par la base de données (champ publiee_le au format ISO).",
+  "_info": "Offres de démonstration (fictives). age_h = ancienneté en heures au chargement. En production, ce fichier sera remplacé par la base de données (champ publiee_le au format ISO). formule = bronze (urgence 72 h, WhatsApp), silver (14 jours) ou gold (30 jours, 7 jours en tête de liste).",
   "offres": [
     {
       "id": 14,
@@ -12,7 +12,6 @@
       "unite": "h",
       "age_h": 3,
       "urgence": "Ce soir · 18 h – 1 h",
-      "expire_h": 72,
       "debut": "Ce soir, 18 h",
       "description": "Réception de 400 personnes ce soir. Nous cherchons des runners pour épauler l'équipe de service.",
       "missions": [
@@ -29,7 +28,8 @@
         "Repas offert",
         "Paiement à la prestation",
         "Possibilité d'autres événements"
-      ]
+      ],
+      "formule": "bronze"
     },
     {
       "id": 1,
@@ -58,7 +58,8 @@
         "CDI temps plein, 38 h/semaine",
         "Pourboires partagés",
         "Repas du personnel"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 2,
@@ -71,7 +72,6 @@
       "unite": "h",
       "age_h": 9,
       "urgence": "Ce week-end",
-      "expire_h": 72,
       "debut": "Samedi",
       "description": "Terrasse sur la plage, 140 places. Renfort pour samedi et dimanche, avec possibilité de prolonger toute la saison.",
       "missions": [
@@ -88,7 +88,8 @@
         "Pourboires",
         "Logement possible",
         "Prolongation pour la saison"
-      ]
+      ],
+      "formule": "bronze"
     },
     {
       "id": 13,
@@ -116,7 +117,8 @@
         "CDI temps plein",
         "Fermé le dimanche et le lundi",
         "Évolution possible"
-      ]
+      ],
+      "formule": "gold"
     },
     {
       "id": 3,
@@ -143,7 +145,8 @@
         "CDD 6 mois, puis CDI possible",
         "Horaire continu, soirées libres",
         "Formation sur le poste"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 15,
@@ -168,7 +171,8 @@
       "avantages": [
         "Prestations régulières",
         "Matériel fourni"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 4,
@@ -196,7 +200,8 @@
         "Salaire net (flexi-job)",
         "Pourboires",
         "Planning à la semaine"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 5,
@@ -221,7 +226,8 @@
       "avantages": [
         "Horaires compatibles avec les cours",
         "Repas du soir offert"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 6,
@@ -248,7 +254,8 @@
         "Primes de nuit",
         "CDI temps plein",
         "Parking gratuit"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 7,
@@ -275,7 +282,8 @@
         "Logement de fonction possible",
         "Liberté sur la carte",
         "CDI temps plein"
-      ]
+      ],
+      "formule": "gold"
     },
     {
       "id": 8,
@@ -302,7 +310,8 @@
         "CDI temps plein",
         "Prime sur objectifs",
         "Repas du personnel"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 9,
@@ -327,7 +336,8 @@
         "CDI",
         "Journées libres",
         "Pizza offerte"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 10,
@@ -353,7 +363,8 @@
         "Logement possible",
         "Pourboires",
         "Contrat de 6 mois"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 11,
@@ -377,7 +388,8 @@
       "avantages": [
         "Formation barista offerte",
         "Horaires adaptés aux cours"
-      ]
+      ],
+      "formule": "silver"
     },
     {
       "id": 12,
@@ -402,7 +414,8 @@
         "Horaire de jour",
         "CDI temps plein",
         "Soirées et nuits libres"
-      ]
+      ],
+      "formule": "silver"
     }
   ]
 }

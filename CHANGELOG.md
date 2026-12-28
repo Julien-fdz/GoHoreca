@@ -7,10 +7,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Modifié
 - Nouveaux tarifs, payés à l'annonce, sans gratuité au lancement :
   - **Annonce Bronze** *urgence*, 49 € : badge Urgent, expiration automatique après 72 h.
-  - **Annonce Silver**, 89 €, la plus choisie : 30 jours, jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew.
-  - **Annonce Gold**, 149 € : 30 jours, 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew.
+  - **Annonce Silver**, 89 €, la plus choisie : 14 jours, jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew.
+  - **Annonce Gold**, 149 € : 30 jours, 7 jours en tête de liste, badge et contour dorés, candidatures illimitées, garantie Horecrew.
 - Garantie Horecrew : sans candidature pendant la durée de l'annonce (Silver ou Gold), elle est prolongée gratuitement de 10 jours.
 - Badge « ★ Gold » et contour doré pour les annonces Gold.
+- L'app mobile applique les mêmes règles que le site selon la formule : annonces Gold « À la une » pendant 7 jours, WhatsApp seulement sur les annonces Bronze, durées 72 h / 14 jours / 30 jours (champ `formule` dans `data/offres.json`).
 
 ### Supprimé
 - Lancement gratuit, code FONDATEUR50, annonce offerte.

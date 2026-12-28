@@ -47,35 +47,35 @@ const SCHEDULES = {coupe:"Coupé",continu:"Continu",soir:"Soir",weekend:"Week-en
 const H = 3600e3, NOW = Date.now();
 
 const jobs = [
- {id:1,title:"Chef de partie",cat:"cuisine",company:"Brasserie Le Tram 92",city:"Bruxelles",contract:"CDI",schedule:"coupe",pay:"2 650 – 2 950 €",unit:"brut / mois",at:NOW-5*H,urgent:"soir",tips:true,mine:true,
+ {id:1,plan:"essentiel",title:"Chef de partie",cat:"cuisine",company:"Brasserie Le Tram 92",city:"Bruxelles",contract:"CDI",schedule:"coupe",pay:"2 650 – 2 950 €",unit:"brut / mois",at:NOW-5*H,urgent:"soir",tips:true,mine:true,
   desc:"Brasserie de 90 couverts à Ixelles, cuisine belge de saison. Nous renforçons la brigade dès cette semaine.",tasks:["Tenir le poste chaud (garnitures, sauces)","Mise en place et respect HACCP","Épauler le sous-chef pendant le coup de feu"],profile:["2 ans d'expérience en brasserie","Français ou néerlandais","Disponible 5 jours sur 7, 2 dimanches par mois"]},
- {id:2,title:"Serveur·euse extra",cat:"salle",company:"Zoute Beach Club",city:"Knokke",contract:"Extra",schedule:"weekend",pay:"16,50 €",unit:"brut / heure",at:NOW-9*H,urgent:"weekend",tips:true,housing:true,extra72:true,
+ {id:2,plan:"extra",title:"Serveur·euse extra",cat:"salle",company:"Zoute Beach Club",city:"Knokke",contract:"Extra",schedule:"weekend",pay:"16,50 €",unit:"brut / heure",at:NOW-9*H,urgent:"weekend",tips:true,housing:true,extra72:true,
   desc:"Terrasse sur la plage, 140 places. Renfort pour samedi et dimanche, avec possibilité de prolonger toute la saison.",tasks:["Service en terrasse","Prise de commande sur tablette","Encaissement"],profile:["Expérience en service","Néerlandais apprécié","Bonne résistance au rythme"]},
- {id:3,title:"Commis de cuisine",cat:"cuisine",company:"Le Comptoir de la Batte",city:"Liège",contract:"CDD",schedule:"continu",pay:"2 210 €",unit:"brut / mois",at:NOW-20*H,mine:true,
+ {id:3,plan:"essentiel",title:"Commis de cuisine",cat:"cuisine",company:"Le Comptoir de la Batte",city:"Liège",contract:"CDD",schedule:"continu",pay:"2 210 €",unit:"brut / mois",at:NOW-20*H,mine:true,
   desc:"Bistrot du marché de la Batte. CDD de 6 mois avec perspective de CDI.",tasks:["Préparations froides et desserts","Plonge batterie en fin de service","Réception des marchandises"],profile:["Débutant motivé accepté","Formation hôtelière appréciée"]},
- {id:4,title:"Barman / Barmaid",cat:"bar",company:"De Ketel",city:"Gand",contract:"Flexi-job",schedule:"soir",pay:"14,80 €",unit:"net / heure",at:NOW-30*H,tips:true,
+ {id:4,plan:"essentiel",title:"Barman / Barmaid",cat:"bar",company:"De Ketel",city:"Gand",contract:"Flexi-job",schedule:"soir",pay:"14,80 €",unit:"net / heure",at:NOW-30*H,tips:true,
   desc:"Bar à cocktails près du Korenmarkt. 3 à 4 soirs par semaine en flexi-job.",tasks:["Cocktails classiques et signature","Gestion de la caisse","Ouverture et fermeture du bar"],profile:["1 an de bar minimum","Néerlandais et anglais"]},
- {id:5,title:"Plongeur·euse",cat:"plonge",company:"Restaurant L'Écluse",city:"Namur",contract:"Étudiant",schedule:"soir",pay:"13,10 €",unit:"brut / heure",at:NOW-34*H,
+ {id:5,plan:"essentiel",title:"Plongeur·euse",cat:"plonge",company:"Restaurant L'Écluse",city:"Namur",contract:"Étudiant",schedule:"soir",pay:"13,10 €",unit:"brut / heure",at:NOW-34*H,
   desc:"Restaurant gastronomique au bord de la Meuse. Jobiste du jeudi au samedi soir.",tasks:["Plonge vaisselle et batterie","Nettoyage de la cuisine en fin de service"],profile:["Statut étudiant","Ponctuel·le"]},
- {id:6,title:"Réceptionniste de nuit",cat:"hotel",company:"Hotel Scheldezicht",city:"Anvers",contract:"CDI",schedule:"soir",pay:"2 480 €",unit:"brut / mois + primes de nuit",at:NOW-50*H,
+ {id:6,plan:"essentiel",title:"Réceptionniste de nuit",cat:"hotel",company:"Hotel Scheldezicht",city:"Anvers",contract:"CDI",schedule:"soir",pay:"2 480 €",unit:"brut / mois + primes de nuit",at:NOW-50*H,
   desc:"Hôtel 4 étoiles de 82 chambres sur les quais de l'Escaut.",tasks:["Check-in tardifs et check-out matinaux","Audit de nuit","Sécurité de l'établissement"],profile:["Néerlandais, anglais et français","Expérience Opera ou Mews appréciée"]},
- {id:7,title:"Chef de cuisine",cat:"management",company:"Auberge du Vieux Moulin",city:"Durbuy",contract:"CDI",schedule:"coupe",pay:"3 400 – 3 900 €",unit:"brut / mois",at:NOW-60*H,housing:true,
+ {id:7,plan:"boost",boost:true,title:"Chef de cuisine",cat:"management",company:"Auberge du Vieux Moulin",city:"Durbuy",contract:"CDI",schedule:"coupe",pay:"3 400 – 3 900 €",unit:"brut / mois",at:NOW-60*H,housing:true,
   desc:"Auberge de 50 couverts et 12 chambres. Cuisine de terroir ardennais, carte courte.",tasks:["Diriger une brigade de 4 personnes","Élaborer la carte et gérer le food cost","Commandes et relations producteurs"],profile:["5 ans d'expérience dont 2 comme chef","Logement de fonction possible"]},
- {id:8,title:"Manager de salle",cat:"management",company:"Grand-Place 7",city:"Mons",contract:"CDI",schedule:"coupe",pay:"3 050 €",unit:"brut / mois",at:NOW-74*H,
+ {id:8,plan:"essentiel",title:"Manager de salle",cat:"management",company:"Grand-Place 7",city:"Mons",contract:"CDI",schedule:"coupe",pay:"3 050 €",unit:"brut / mois",at:NOW-74*H,
   desc:"Restaurant-brasserie de 120 couverts sur la Grand-Place.",tasks:["Encadrer 8 serveurs","Planning et caisse","Accueil des groupes"],profile:["3 ans comme responsable de salle","Bilingue FR/NL apprécié"]},
- {id:9,title:"Pizzaiolo",cat:"cuisine",company:"Pizzeria Sambre",city:"Charleroi",contract:"CDI",schedule:"soir",pay:"2 400 €",unit:"brut / mois",at:NOW-80*H,
+ {id:9,plan:"essentiel",title:"Pizzaiolo",cat:"cuisine",company:"Pizzeria Sambre",city:"Charleroi",contract:"CDI",schedule:"soir",pay:"2 400 €",unit:"brut / mois",at:NOW-80*H,
   desc:"Pizzeria napolitaine avec four à bois. 5 soirs par semaine.",tasks:["Préparation des pâtons","Cuisson au four à bois"],profile:["Expérience au four à bois exigée"]},
- {id:10,title:"Serveur·euse saison",cat:"salle",company:"Zeedijk Brasserie",city:"Ostende",contract:"CDD",schedule:"continu",pay:"15,20 €",unit:"brut / heure",at:NOW-96*H,housing:true,tips:true,
+ {id:10,plan:"essentiel",title:"Serveur·euse saison",cat:"salle",company:"Zeedijk Brasserie",city:"Ostende",contract:"CDD",schedule:"continu",pay:"15,20 €",unit:"brut / heure",at:NOW-96*H,housing:true,tips:true,
   desc:"Brasserie de digue de mer. Contrat d'avril à septembre.",tasks:["Service en salle et terrasse","Préparation des boissons"],profile:["Néerlandais exigé","Disponible les week-ends"]},
- {id:11,title:"Barista",cat:"bar",company:"Café Grand-Rue",city:"Louvain-la-Neuve",contract:"Étudiant",schedule:"continu",pay:"12,90 €",unit:"brut / heure",at:NOW-110*H,
+ {id:11,plan:"essentiel",title:"Barista",cat:"bar",company:"Café Grand-Rue",city:"Louvain-la-Neuve",contract:"Étudiant",schedule:"continu",pay:"12,90 €",unit:"brut / heure",at:NOW-110*H,
   desc:"Coffee-shop de spécialité au centre. Horaires adaptés aux cours.",tasks:["Espresso et latte art","Vente au comptoir"],profile:["Statut étudiant","Formation barista offerte"]},
- {id:12,title:"Valet / Femme de chambre",cat:"hotel",company:"Hôtel Louise 210",city:"Bruxelles",contract:"CDI",schedule:"continu",pay:"2 150 €",unit:"brut / mois",at:NOW-130*H,
+ {id:12,plan:"essentiel",title:"Valet / Femme de chambre",cat:"hotel",company:"Hôtel Louise 210",city:"Bruxelles",contract:"CDI",schedule:"continu",pay:"2 150 €",unit:"brut / mois",at:NOW-130*H,
   desc:"Boutique-hôtel de 40 chambres avenue Louise. Horaire de jour, 38 h.",tasks:["Remise en état des chambres","Contrôle du minibar"],profile:["Expérience en hôtellerie appréciée"]},
- {id:13,title:"Sous-chef",cat:"cuisine",company:"Bistro Eilandje",city:"Anvers",contract:"CDI",schedule:"coupe",pay:"3 100 €",unit:"brut / mois",at:NOW-14*H,
+ {id:13,plan:"boost",boost:true,title:"Sous-chef",cat:"cuisine",company:"Bistro Eilandje",city:"Anvers",contract:"CDI",schedule:"coupe",pay:"3 100 €",unit:"brut / mois",at:NOW-14*H,
   desc:"Bistro moderne de 60 couverts. Le chef cherche son bras droit.",tasks:["Remplacer le chef en son absence","Encadrer 3 commis"],profile:["3 ans en cuisine","Néerlandais courant"]},
- {id:14,title:"Runner événement",cat:"salle",company:"Atomium Events Traiteur",city:"Bruxelles",contract:"Extra",sectors:["events","traiteur"],schedule:"soir",pay:"17 €",unit:"brut / heure",at:NOW-3*H,urgent:"soir",extra72:true,
+ {id:14,plan:"extra",title:"Runner événement",cat:"salle",company:"Atomium Events Traiteur",city:"Bruxelles",contract:"Extra",sectors:["events","traiteur"],schedule:"soir",pay:"17 €",unit:"brut / heure",at:NOW-3*H,urgent:"soir",extra72:true,
   desc:"Réception de 400 personnes ce soir. 18 h – 1 h, repas offert.",tasks:["Débarrassage","Réassort des buffets"],profile:["Tenue noire","Aucune expérience exigée"]},
- {id:15,title:"Chef traiteur indépendant·e",cat:"cuisine",company:"Saveurs & Réceptions",city:"Namur",contract:"Indépendant",sectors:["traiteur","events"],schedule:"weekend",pay:"350 €",unit:"par prestation",at:NOW-26*H,
+ {id:15,plan:"essentiel",title:"Chef traiteur indépendant·e",cat:"cuisine",company:"Saveurs & Réceptions",city:"Namur",contract:"Indépendant",sectors:["traiteur","events"],schedule:"weekend",pay:"350 €",unit:"par prestation",at:NOW-26*H,
   desc:"Traiteur pour mariages et réceptions d'entreprise. Nous cherchons des chefs indépendants pour nos événements du week-end.",tasks:["Préparer les buffets et les plats chauds sur place","Encadrer 2 commis pendant l'événement"],profile:["Statut d'indépendant (numéro BCE)","3 ans d'expérience en cuisine, idéalement en traiteur","Permis B apprécié"]}
 ];
 /* Candidates already received (demo) */
@@ -96,7 +96,9 @@ const isNew = j => Date.now()-j.at < 24*H;
 const URGENCES = [["","Recherche normale"],["soir","Ce soir"],["weekend","Ce week-end"],["semaine","Cette semaine"],["asap","Dès que possible"]];
 const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(({soir:"ce soir",weekend:"ce week-end",semaine:"cette semaine",asap:"dès que possible"})[u]||"ce soir");
 const X72 = 72*H;
-const expiresAt = j => j.extra72 ? j.at+X72 : j.at+(j.days||30)*24*H;
+/* Durée selon la formule : Bronze 72 h, Silver 14 jours, Gold 30 jours. */
+const SILVER_DAYS = 14;
+const expiresAt = j => j.extra72 ? j.at+X72 : j.at+(j.days||(j.plan==="essentiel"?SILVER_DAYS:30))*24*H;
 const isLive = j => Date.now() < expiresAt(j);
 const liveJobs = () => jobs.filter(isLive);
 const STATUTS = ["Salarié","Étudiant","Flexi-job","Extra","Demandeur d'emploi"];
@@ -248,7 +250,8 @@ function seg(name,opts,type="radio",checked){return `<div class="seg">${opts.map
 const drafts={};
 function viewApply(j){
   if(!j) return viewDetail(null);
-  if(j.maxApps && applications.filter(a=>a.jobId===j.id).length>=j.maxApps) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
+  const max=j.maxApps||(j.plan==="essentiel"?SILVER_MAX:0);
+  if(max && applications.filter(a=>a.jobId===j.id).length>=max) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const d=drafts[j.id]||{exp:"1–2 ans",avail:"Immédiate",langs:["FR"]};
   return `<div class="wrap page" style="max-width:640px">
     <a class="back" href="#offre-${j.id}">${ICON.back} ${esc(j.title)}</a>
@@ -304,11 +307,11 @@ function bindApply(j){
 
 /* ---------- Publish ---------- */
 const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:49,desc:"Pour un shift ce soir ou ce week-end. Badge Urgent, l'annonce expire automatiquement après 72 h."},
-  essentiel:{name:"Annonce Silver",price:89,desc:"30 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Horecrew."},
-  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew."}};
+  essentiel:{name:"Annonce Silver",price:89,desc:"14 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Horecrew."},
+  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge et contour dorés, candidatures illimitées, garantie Horecrew."}};
 const SILVER_MAX = 20;
-/* WhatsApp réservé à l'Annonce Bronze (urgence). Offres de démo sans formule : seulement si urgentes. */
-const waOk = j => j.plan ? j.plan==="extra" : !!j.urgent;
+/* WhatsApp réservé à l'Annonce Bronze (urgence). */
+const waOk = j => j.plan==="extra";
 const planTitle = p => p.name + (p.tag ? ` <small class="plan-tag">${p.tag}</small>` : "");
 const ITW = 290;
 const ITW_TXT = `Le recruteur ${BRAND} interviewe vos candidats et vous présente les 3 meilleurs en 7 jours`;
@@ -356,7 +359,7 @@ function previewJob(){const x=pub.plan==="extra";
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
-    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est épinglée en tête de liste pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 72 h.`:"apparaît maintenant en haut des dernières offres, pour 30 jours."} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
+    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est épinglée en tête de liste pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 72 h.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
     <div class="actions"><a class="btn btn-primary" href="#offres">Voir dans la liste</a><a class="btn btn-ghost" href="#employeur">${t("my_title")}</a><button class="btn btn-ghost" type="button" id="pubAgain">Publier une autre offre</button></div></div></div>`;}
   const s=pub.step, pct=Math.round(s/3*100);
   let body="";
@@ -480,7 +483,7 @@ function bindPublish(){
 }
 
 /* ---------- Pricing ---------- */
-const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","30 jours pour l'Annonce Silver et l'Annonce Gold (épinglée en tête de liste les 7 premiers jours). L'Annonce Bronze, pour les urgences, expire automatiquement après 72 h."],
+const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (épinglée en tête de liste les 7 premiers jours). L'Annonce Bronze, pour les urgences, expire automatiquement après 72 h."],
  ["Combien coûte une annonce ?","Annonce Bronze (urgence 72 h) 49 € HTVA, Annonce Silver 89 € HTVA (jusqu'à 20 candidatures reçues par e-mail, garantie), Annonce Gold 149 € HTVA (badge Gold, candidatures illimitées, garantie). TVA 21 % en sus."],
  ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un ce soir ou ce week-end : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 72 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
  ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
@@ -498,8 +501,8 @@ function viewPricing(){
     <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
     <div class="price-grid">
       ${card("extra",false,["Pour un shift ce soir / ce week-end","Date et horaire du shift","Badge Urgent","Contact direct par WhatsApp","Expire automatiquement après 72 h"])}
-      ${card("essentiel",true,["30 jours en ligne","Jusqu'à 20 candidatures","Candidatures reçues par e-mail","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
-      ${card("boost",false,["30 jours en ligne","7 jours en tête de liste","Badge Gold","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
+      ${card("essentiel",true,["14 jours en ligne","Jusqu'à 20 candidatures","Candidatures reçues par e-mail","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","7 jours en tête de liste","Badge Gold","Contour doré, repérée au premier coup d'œil","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
     </div>
     <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement de 10 jours.</span></div>
     ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>
