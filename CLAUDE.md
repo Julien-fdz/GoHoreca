@@ -22,6 +22,7 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 | 2026-12-24 | **Lancement gratuit jusqu'au 30 juin 2027** (constante `FREE_UNTIL`). Compte employeur obligatoire, annonces vérifiées. Shortlist retirée pendant le lancement. |
 | 2026-12-24 | Modèle payant ensuite : **packs de crédits** (ex. 1 crédit = annonce classique, 5 crédits = annonce express). Voir `docs/modele-economique.md`. |
 | 2026-12-24 | Ordre des chantiers : Supabase, domaine, pages légales, lancement. Mollie à la fin de la période gratuite. |
+| 2026-12-28 | Protéger le dépôt : passage en **privé** et publication avec **Cloudflare Pages** (gratuit, compatible horecrew.be), avant ou avec l'étape domaine. Fiche : `docs/fonctionnalites/depot-prive-cloudflare.md` (PR #19). |
 
 ## Règles de travail
 
