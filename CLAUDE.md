@@ -7,7 +7,8 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 **Horecrew** : site d'emploi 100 % Horeca pour la Belgique francophone (Bruxelles, Wallonie). Slogan : « Le job Horeca, en 30 secondes. »
 - Propriétaire : Julien-fdz (anciennement luffy-AI-21) (débutant sur GitHub : toujours expliquer simplement, en français).
 - Statut : prototype en ligne, offres fictives, `noindex`.
-- Site : https://julien-fdz.github.io/HoreCrew/ · App : https://julien-fdz.github.io/HoreCrew/app/
+- Site : https://julien-fdz.github.io/HoreCrew/ · App : https://julien-fdz.github.io/HoreCrew/app/ · Suivi : https://julien-fdz.github.io/HoreCrew/suivi/
+- La page de suivi lit les fiches `docs/fonctionnalites/*.md` des branches : garder leurs cases à cocher à jour (les lignes « - [ ] Toi : … » deviennent la liste « À faire de ton côté »).
 
 ## Décisions prises
 

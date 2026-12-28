@@ -8,6 +8,7 @@
 
 👉 **Démo : https://julien-fdz.github.io/HoreCrew/**
 📱 **App mobile : https://julien-fdz.github.io/HoreCrew/app/** (à ajouter à l'écran d'accueil du téléphone)
+📊 **Suivi du projet : https://julien-fdz.github.io/HoreCrew/suivi/** (étapes, tâches, mises à jour)
 
 > **Prototype de démonstration.** Les offres, les établissements et les paiements sont fictifs. Rien n'est enregistré : tout disparaît quand on recharge la page. Le site est volontairement exclu des moteurs de recherche (`noindex`).
 
