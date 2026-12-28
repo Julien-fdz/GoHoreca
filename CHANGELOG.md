@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.12] - 2026-12-28
+
+### Modifié
+- Publication d'une offre : adresse e-mail obligatoire et vérifiée pour recevoir les candidatures.
+- Numéros de téléphone limités à 13 chiffres (format belge), dans la publication et dans le formulaire de candidature.
+
+### Ajouté
+- Champ « Autre avantage » (un seul, 40 caractères maximum), affiché en badge sur l'annonce.
+
 ## [0.4.11] - 2026-12-28
 
 ### Modifié
