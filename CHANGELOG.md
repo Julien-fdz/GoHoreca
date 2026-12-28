@@ -14,7 +14,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Supprimé
 - Lancement gratuit, code FONDATEUR50, annonce offerte.
-- Bouton WhatsApp sur les annonces Silver (contact par e-mail uniquement).
+- Bouton WhatsApp sur les annonces Silver et Gold : il est réservé à l'Annonce Bronze (urgence).
 
 ## [0.4.12] - 2026-12-28
 

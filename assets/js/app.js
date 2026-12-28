@@ -307,8 +307,8 @@ const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:49,desc:"Pour un
   essentiel:{name:"Annonce Silver",price:89,desc:"30 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Horecrew."},
   boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew."}};
 const SILVER_MAX = 20;
-/* Silver : contact par e-mail uniquement (pas de WhatsApp). */
-const waOk = j => j.plan!=="essentiel";
+/* WhatsApp réservé à l'Annonce Bronze (urgence). Offres de démo sans formule : seulement si urgentes. */
+const waOk = j => j.plan ? j.plan==="extra" : !!j.urgent;
 const planTitle = p => p.name + (p.tag ? ` <small class="plan-tag">${p.tag}</small>` : "");
 const ITW = 290;
 const ITW_TXT = `Le recruteur ${BRAND} interviewe vos candidats et vous présente les 3 meilleurs en 7 jours`;
@@ -356,7 +356,7 @@ function previewJob(){const x=pub.plan==="extra";
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
-    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est épinglée en tête de liste pendant ${BOOST_DAYS} jours, avec badge Urgent. Les candidats correspondants reçoivent une alerte WhatsApp.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 72 h.`:"apparaît maintenant en haut des dernières offres, pour 30 jours."} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
+    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est épinglée en tête de liste pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 72 h.`:"apparaît maintenant en haut des dernières offres, pour 30 jours."} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
     <div class="actions"><a class="btn btn-primary" href="#offres">Voir dans la liste</a><a class="btn btn-ghost" href="#employeur">${t("my_title")}</a><button class="btn btn-ghost" type="button" id="pubAgain">Publier une autre offre</button></div></div></div>`;}
   const s=pub.step, pct=Math.round(s/3*100);
   let body="";
@@ -485,7 +485,7 @@ const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","30 jours pou
  ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un ce soir ou ce week-end : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 72 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
  ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
  ["Comment fonctionne l'option Shortlist ?",`${ITW_TXT}, avec un compte rendu pour chacun. ${ITW} € HTVA par annonce. ${REG_NOTE}`],
- ["Les candidats doivent-ils créer un compte ?","Non. Ils postulent en 30 secondes avec prénom, téléphone, statut et commune, ou directement via WhatsApp. C'est gratuit pour eux."],
+ ["Les candidats doivent-ils créer un compte ?","Non. Ils postulent en 30 secondes avec prénom, téléphone, statut et commune, ou via WhatsApp pour les annonces urgentes. C'est gratuit pour eux."],
  ["Puis-je publier un flexi-job ou un job étudiant ?","Oui. Choisissez Flexi-job, Étudiant ou Extra comme type de contrat. Les candidats peuvent filtrer sur ces statuts."],
  ["Recevrai-je une facture ?","Oui, une facture conforme avec numéro de TVA (21 %) est envoyée par email après chaque paiement Bancontact ou carte. Les prix sont indiqués HTVA."]];
 if(!SHORTLIST){ const k=FAQ.findIndex(f=>f[0]==="Comment fonctionne l'option Shortlist ?"); if(k>=0) FAQ.splice(k,1); }
@@ -497,7 +497,7 @@ function viewPricing(){
   return `<div class="wrap page">
     <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
     <div class="price-grid">
-      ${card("extra",false,["Pour un shift ce soir / ce week-end","Date et horaire du shift","Badge Urgent","Expire automatiquement après 72 h"])}
+      ${card("extra",false,["Pour un shift ce soir / ce week-end","Date et horaire du shift","Badge Urgent","Contact direct par WhatsApp","Expire automatiquement après 72 h"])}
       ${card("essentiel",true,["30 jours en ligne","Jusqu'à 20 candidatures","Candidatures reçues par e-mail","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
       ${card("boost",false,["30 jours en ligne","7 jours en tête de liste","Badge Gold","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
     </div>

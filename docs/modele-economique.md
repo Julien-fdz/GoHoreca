@@ -6,12 +6,13 @@ Décision du 29 décembre 2026 : l'employeur **paie à l'annonce**, dès le lanc
 
 | Formule | Prix | Durée | Contenu |
 | --- | --- | --- | --- |
-| Annonce Bronze *urgence* | 49 € | 72 h | Shift ce soir ou ce week-end, date et horaire, badge Urgent, expiration automatique |
+| Annonce Bronze *urgence* | 49 € | 72 h | Shift ce soir ou ce week-end, date et horaire, badge Urgent, contact direct par WhatsApp, expiration automatique |
 | Annonce Silver (« le plus choisi ») | 89 € | 30 jours | Jusqu'à 20 candidatures, reçues par e-mail, idéale pour un CDI ou un CDD, garantie Horecrew |
 | Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew |
 
 - **Garantie Horecrew** (Silver et Gold) : aucune candidature pendant la durée de l'annonce, elle est prolongée gratuitement de 10 jours.
-- **Silver** : pas de bouton WhatsApp, les candidats passent par le formulaire (e-mail). Limite réglée par `SILVER_MAX` dans `assets/js/app.js`.
+- **WhatsApp** réservé à Bronze (urgence). Silver et Gold : les candidats passent par le formulaire (e-mail), pour ne pas déranger l'employeur pendant 30 jours.
+- **Silver** : Limite réglée par `SILVER_MAX` dans `assets/js/app.js`.
 - **Compte employeur obligatoire** et annonces vérifiées avant mise en ligne.
 - Candidats : toujours gratuit et sans compte.
 - **Option Shortlist** : masquée (`SHORTLIST=false`) tant que l'enregistrement d'agence de recrutement-sélection n'est pas vérifié (Wallonie, Bruxelles).
