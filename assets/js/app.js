@@ -8,7 +8,7 @@ const I18N = {
     slogan:"Le job Horeca, en 30 secondes.",hero_a:"Le job Horeca,",hero_b:"en 30 secondes.",
     hero_sub:"Cuisine, salle, bar, hôtel. Des offres vérifiées partout en Belgique. Postulez sans compte, depuis votre téléphone.",
     active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
-    urgent_only:"Urgent · ce soir / ce week-end",x72:"Extra 72 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
+    urgent_only:"Urgent",x72:"Extra 72 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
     results:"offres",result:"offre",latest:"Dernières offres",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
     apply30:"Postuler en 30 s",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
     emp_t:"Vous cherchez du personnel ?",emp_p:"Votre annonce en ligne en 3 minutes, vue par des milliers de pros de l'Horeca.",
@@ -22,7 +22,7 @@ const I18N = {
     slogan:"De horecajob, in 30 seconden.",hero_a:"De horecajob,",hero_b:"in 30 seconden.",
     hero_sub:"Keuken, zaal, bar, hotel. Gecontroleerde vacatures in heel België. Solliciteer zonder account, vanaf je gsm.",
     active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
-    urgent_only:"Dringend · vanavond / dit weekend",x72:"Extra 72 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
+    urgent_only:"Dringend",x72:"Extra 72 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
     results:"vacatures",result:"vacature",latest:"Nieuwste vacatures",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
     apply30:"Solliciteer in 30 s",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
     emp_t:"Op zoek naar personeel?",emp_p:"Je vacature online in 3 minuten, gezien door duizenden horecaprofessionals.",
@@ -93,7 +93,8 @@ const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/
 const initials = s => esc(String(s).split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase());
 function ago(ts){const h=Math.floor((Date.now()-ts)/H); if(h<1) return LANG==="nl"?"Zonet":"À l'instant"; if(h<24) return (LANG==="nl"?"":"Il y a ")+h+" h"+(LANG==="nl"?" geleden":""); const d=Math.floor(h/24); return d===1?(LANG==="nl"?"Gisteren":"Hier"):(LANG==="nl"?d+" dagen geleden":"Il y a "+d+" j");}
 const isNew = j => Date.now()-j.at < 24*H;
-const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:(u==="soir"?"Urgent · ce soir":"Urgent · ce week-end");
+const URGENCES = [["","Recherche normale"],["soir","Ce soir"],["weekend","Ce week-end"],["semaine","Cette semaine"],["asap","Dès que possible"]];
+const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(({soir:"ce soir",weekend:"ce week-end",semaine:"cette semaine",asap:"dès que possible"})[u]||"ce soir");
 const X72 = 72*H;
 const expiresAt = j => j.extra72 ? j.at+X72 : j.at+30*24*H;
 const isLive = j => Date.now() < expiresAt(j);
@@ -371,7 +372,7 @@ function viewPublish(){
       </div>
       <span class="hint">Facultatif, mais les annonces avec un salaire reçoivent plus de candidatures. Ex. 15,50 € brut / heure, ou entre 2 400 € et 2 900 € brut / mois.</span>
     </fieldset>
-    <fieldset class="fld"><legend>Urgence</legend><div class="seg">${[["","Pas urgent"],["soir","Ce soir"],["weekend","Ce week-end"]].map(([v,l],i)=>`<input type="radio" name="p-urgent" id="p-urg-${i}" value="${v}"${pub.urgent===v?" checked":""}><label for="p-urg-${i}">${l}</label>`).join("")}</div></fieldset>
+    <fieldset class="fld"><legend>Urgence</legend><div class="seg">${URGENCES.map(([v,l],i)=>`<input type="radio" name="p-urgent" id="p-urg-${i}" value="${v}"${pub.urgent===v?" checked":""}><label for="p-urg-${i}">${l}</label>`).join("")}</div></fieldset>
     <div class="fld"><label for="p-desc">Description courte</label><textarea id="p-desc" data-k="desc" placeholder="L'établissement, l'équipe, les missions, ce que vous offrez.">${esc(pub.desc)}</textarea></div>`;
   if(s===2) body=`
     <div class="fld" id="f-company"><label for="p-company">Nom de l'établissement *</label><input id="p-company" type="text" data-k="company" value="${esc(pub.company)}" autocomplete="organization" placeholder="Ex. Brasserie du Parc"></div>
