@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.7] - 2026-12-28
+
+### Ajouté
+- Page « Suivi du projet » (`suivi/`) : étapes jusqu'au lancement, tâches à faire, dernières mises à jour et versions, lues en direct sur GitHub.
+
 ## [0.4.6] - 2026-12-24
 
 ### Supprimé
