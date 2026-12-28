@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.9] - 2026-12-28
+
+### Modifié
+- Publication d'une offre : salaire en **montant fixe** ou en **fourchette** (« entre … € et … € »), par heure, par mois ou par prestation, avec vérification des montants.
+- Une offre publiée sans salaire affiche « À convenir ».
+
 ## [0.4.8] - 2026-12-28
 
 ### Ajouté
