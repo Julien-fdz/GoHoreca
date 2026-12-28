@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.10] - 2026-12-28
+
+### Ajouté
+- Publication d'une offre : choix « Autre ville… », avec le nom de la ville et sa province. La nouvelle ville apparaît ensuite dans la recherche et dans le filtre par province.
+
 ## [0.4.9] - 2026-12-28
 
 ### Modifié
