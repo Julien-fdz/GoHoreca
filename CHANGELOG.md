@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.3] - 2026-12-30
+
+### Ajouté
+- Page de suivi : lien vers l'étude de marché (page privée sur Claude, visible seulement par le propriétaire du compte).
+
 ## [0.5.2] - 2026-12-29
 
 ### Modifié
