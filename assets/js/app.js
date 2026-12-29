@@ -144,13 +144,19 @@ function matches(j){
 }
 
 /* ---------- Views ---------- */
-function jobCard(j){
-  return `<li><a class="job${boosted(j)?" boost":""}" href="#offre-${j.id}" data-testid="job">
+/* Carte d'offre : le descriptif se déroule sur place (« Voir le descriptif »), comme dans l'app.
+   preview = aperçu du formulaire : descriptif ouvert, sans liens. */
+const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function jobCard(j,preview){
+  const apply = preview ? `<span class="apply-btn">${t("apply30")} →</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply30")} →</a>`;
+  return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">
     <div class="job-top"><span class="avatar" aria-hidden="true">${initials(j.company)}</span>
-      <div class="job-main"><h3>${esc(j.title)}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div>
+      <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div>
       <div class="pay">${esc(j.pay)}<small>${esc(j.unit.split(" ").slice(0,3).join(" "))}</small></div></div>
     <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div>
-    <div class="job-foot"><span>${ago(j.at)}</span><b>${t("apply30")} →</b></div></a></li>`;
+    <details class="job-more"${preview?" open":""}><summary><span class="when-closed">Voir le descriptif</span><span class="when-open">Masquer le descriptif</span>${CHEVRON}</summary>
+      <div class="job-desc prose">${descHtml(j.desc||"",j.tasks,j.profile)}${preview?"":`<p class="job-desc-foot"><a href="#offre-${j.id}">Voir l'annonce complète</a></p>`}</div></details>
+    <div class="job-foot"><span>${ago(j.at)}</span>${apply}</div></article></li>`;
 }
 function locOptions(sel){
   const cities=Object.keys(PROV).sort((a,b)=>a.localeCompare(b,"fr"));
@@ -196,7 +202,9 @@ function viewHome(){
 }
 function renderList(){
   const list=sorted().filter(matches);
-  $("#jobList").innerHTML = list.length? list.map(jobCard).join("") : `<li class="empty"><p>${t("no_result")}</p><button class="btn btn-ghost" type="button" id="resetF2">${t("reset")}</button></li>`;
+  $("#jobList").innerHTML = list.length? list.map(j=>jobCard(j)).join("") : `<li class="empty"><p>${t("no_result")}</p><button class="btn btn-ghost" type="button" id="resetF2">${t("reset")}</button></li>`;
+  const jl=$("#jobList"); if(jl && !jl.dataset.toggle){ jl.dataset.toggle="1";
+    jl.addEventListener("click",e=>{ if(e.target.closest("a,summary,button,.job-desc")) return; const c=e.target.closest(".job"); if(!c) return; const d=c.querySelector(".job-more"); if(d) d.open=!d.open; }); }
   $("#resCount").textContent = list.length+" "+(list.length===1?t("result"):t("results"));
   const r2=$("#resetF2"); if(r2) r2.onclick=resetFilters;
 }
@@ -356,7 +364,7 @@ const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
-  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
+  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),desc:pub.desc,tasks:pub.tasks,profile:pub.profile,urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
 /* Descriptif structuré : à propos + listes à points (missions, profil). */
 const MAX_POINTS = 8;
 const points = a => (a||[]).map(x=>x.trim()).filter(Boolean);
@@ -437,13 +445,11 @@ function viewPublish(){
       <ol>${["step1","step2","step3"].map((k,i)=>`<li${i+1===s?' aria-current="step"':""}${i+1<s?' class="past"':""}>${i+1}. ${t(k)}</li>`).join("")}</ol></div>
     <div class="pub-grid">
       <form id="pubForm" class="card" novalidate>${body}${nav}</form>
-      <div class="preview-wrap"><span class="eyebrow">${t("preview")}</span><ul class="jobs" id="pubPreview">${jobCard(previewJob())}</ul>
-        <p class="note">Les candidats voient votre annonce comme ceci dans la liste.</p>
-        <div class="card prose desc-preview" id="descPreview">${descHtml(pub.desc,pub.tasks,pub.profile)}</div></div>
+      <div class="preview-wrap"><span class="eyebrow">${t("preview")}</span><ul class="jobs" id="pubPreview">${jobCard(previewJob(),true)}</ul>
+        <p class="note">Les candidats voient votre annonce comme ceci dans la liste, avec le descriptif à dérouler.</p></div>
     </div></div>`;
 }
-function updatePreview(){const p=$("#pubPreview"); if(p){p.innerHTML=jobCard(previewJob()); p.querySelector("a").removeAttribute("href");}
-  const dp=$("#descPreview"); if(dp) dp.innerHTML=descHtml(pub.desc,pub.tasks,pub.profile);
+function updatePreview(){const p=$("#pubPreview"); if(p) p.innerHTML=jobCard(previewJob(),true);
   const tt=$("#totals"); if(tt){tt.innerHTML=totalsHtml(); const pb=$("#payBtn"); if(pb&&!pub.paying) pb.textContent=payLabel();
     const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
