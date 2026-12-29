@@ -144,13 +144,19 @@ function matches(j){
 }
 
 /* ---------- Views ---------- */
-function jobCard(j){
-  return `<li><a class="job${boosted(j)?" boost":""}" href="#offre-${j.id}" data-testid="job">
+/* Carte d'offre : le descriptif se déroule sur place (« Voir le descriptif »), comme dans l'app.
+   preview = aperçu du formulaire : descriptif ouvert, sans liens. */
+const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function jobCard(j,preview){
+  const apply = preview ? `<span class="apply-btn">${t("apply30")} →</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply30")} →</a>`;
+  return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">
     <div class="job-top"><span class="avatar" aria-hidden="true">${initials(j.company)}</span>
-      <div class="job-main"><h3>${esc(j.title)}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div>
+      <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div>
       <div class="pay">${esc(j.pay)}<small>${esc(j.unit.split(" ").slice(0,3).join(" "))}</small></div></div>
     <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div>
-    <div class="job-foot"><span>${ago(j.at)}</span><b>${t("apply30")} →</b></div></a></li>`;
+    <details class="job-more"${preview?" open":""}><summary><span class="when-closed">Voir le descriptif</span><span class="when-open">Masquer le descriptif</span>${CHEVRON}</summary>
+      <div class="job-desc prose">${descHtml(j.desc||"",j.tasks,j.profile)}${preview?"":`<p class="job-desc-foot"><a href="#offre-${j.id}">Voir l'annonce complète</a></p>`}</div></details>
+    <div class="job-foot"><span>${ago(j.at)}</span>${apply}</div></article></li>`;
 }
 function locOptions(sel){
   const cities=Object.keys(PROV).sort((a,b)=>a.localeCompare(b,"fr"));
@@ -196,7 +202,9 @@ function viewHome(){
 }
 function renderList(){
   const list=sorted().filter(matches);
-  $("#jobList").innerHTML = list.length? list.map(jobCard).join("") : `<li class="empty"><p>${t("no_result")}</p><button class="btn btn-ghost" type="button" id="resetF2">${t("reset")}</button></li>`;
+  $("#jobList").innerHTML = list.length? list.map(j=>jobCard(j)).join("") : `<li class="empty"><p>${t("no_result")}</p><button class="btn btn-ghost" type="button" id="resetF2">${t("reset")}</button></li>`;
+  const jl=$("#jobList"); if(jl && !jl.dataset.toggle){ jl.dataset.toggle="1";
+    jl.addEventListener("click",e=>{ if(e.target.closest("a,summary,button,.job-desc")) return; const c=e.target.closest(".job"); if(!c) return; const d=c.querySelector(".job-more"); if(d) d.open=!d.open; }); }
   $("#resCount").textContent = list.length+" "+(list.length===1?t("result"):t("results"));
   const r2=$("#resetF2"); if(r2) r2.onclick=resetFilters;
 }
@@ -325,7 +333,7 @@ const FREE = false;
 /* Option Shortlist désactivée tant que l'enregistrement d'agence de recrutement n'est pas vérifié. */
 const SHORTLIST = false;
 const BOOST_DAYS = 7;
-const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",plan:"essentiel",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
+const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",tasks:["","",""],profile:["",""],plan:"essentiel",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
 const codeOk = () => FREE;
 function pubTotal(){const base=PLANS[pub.plan].price, disc=codeOk()?base:0, itw=(!FREE&&pub.interview)?ITW:0;
   const ht=base-disc+itw; const tva=Math.round(ht*21)/100; return {base,disc,itw,ht,tva,ttc:Math.round((ht+tva)*100)/100};}
@@ -356,7 +364,22 @@ const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
-  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
+  pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),desc:pub.desc,tasks:pub.tasks,profile:pub.profile,urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
+/* Descriptif structuré : à propos + listes à points (missions, profil). */
+const MAX_POINTS = 8;
+const points = a => (a||[]).map(x=>x.trim()).filter(Boolean);
+function pointsHtml(k,ph){ return pub[k].map((v,i)=>`<div class="point"><span class="dot" aria-hidden="true">•</span><input type="text" data-list="${k}" data-i="${i}" maxlength="90" value="${esc(v)}" placeholder="${i===0?esc(ph):""}" aria-label="${k==="tasks"?"Mission":"Profil"} ${i+1}"><button type="button" class="point-del" data-del="${k}:${i}" aria-label="Retirer ce point">×</button></div>`).join("")
+  + (pub[k].length<MAX_POINTS?`<button type="button" class="point-add" data-add="${k}">+ Ajouter un point</button>`:""); }
+function bulletsFld(k,label,ph){ return `<fieldset class="fld"><legend>${label} <small class="opt">(un point par ligne)</small></legend><div class="points" id="pts-${k}">${pointsHtml(k,ph)}</div></fieldset>`; }
+const PTS_PH = {tasks:"Ex. Encadrer 8 serveurs", profile:"Ex. 3 ans comme responsable de salle"};
+function redrawPoints(k,focusI){ const box=$("#pts-"+k); if(!box) return; box.innerHTML=pointsHtml(k,PTS_PH[k]);
+  if(focusI!=null){ const inp=box.querySelector(`[data-i="${focusI}"]`); if(inp) inp.focus(); } }
+function addPoint(k,at){ if(pub[k].length>=MAX_POINTS) return; const i=at==null?pub[k].length:at; pub[k].splice(i,0,""); redrawPoints(k,i); updatePreview(); }
+function descHtml(about,tasks,profile){ const t=points(tasks), p=points(profile);
+  if(!about.trim() && !t.length && !p.length) return `<p class="muted-note">Le descriptif de votre annonce apparaîtra ici.</p>`;
+  return (about.trim()?`<p>${esc(about.trim())}</p>`:"")
+    + (t.length?`<h2>Vos missions</h2><ul>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"")
+    + (p.length?`<h2>Profil recherché</h2><ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""); }
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
@@ -388,7 +411,9 @@ function viewPublish(){
       <span class="hint">Facultatif, mais les annonces avec un salaire reçoivent plus de candidatures. Ex. 15,50 € brut / heure, ou entre 2 400 € et 2 900 € brut / mois.</span>
     </fieldset>
     <fieldset class="fld"><legend>Urgence <small class="opt">(facultatif)</small></legend><div class="seg seg-urg">${URGENCES.map(([v,l],i)=>`<input type="radio" name="p-urgent" id="p-urg-${i}" value="${v}"${pub.urgent===v?" checked":""}><label for="p-urg-${i}">${l}</label>`).join("")}</div><p class="hint">Laissez vide pour une annonce normale. Recliquez sur un choix pour le retirer.</p></fieldset>
-    <div class="fld"><label for="p-desc">Description courte</label><textarea id="p-desc" data-k="desc" placeholder="L'établissement, l'équipe, les missions, ce que vous offrez.">${esc(pub.desc)}</textarea></div>`;
+    <div class="fld"><label for="p-desc">À propos de l'établissement</label><textarea id="p-desc" data-k="desc" rows="2" maxlength="300" placeholder="Ex. Restaurant-brasserie de 120 couverts sur la Grand-Place.">${esc(pub.desc)}</textarea><span class="hint">Une ou deux phrases : type d'établissement, taille, ambiance.</span></div>
+    ${bulletsFld("tasks","Vos missions","Ex. Encadrer 8 serveurs")}
+    ${bulletsFld("profile","Profil recherché","Ex. 3 ans comme responsable de salle")}`;
   if(s===2) body=`
     <div class="fld" id="f-company"><label for="p-company">Nom de l'établissement *</label><input id="p-company" type="text" data-k="company" value="${esc(pub.company)}" autocomplete="organization" placeholder="Ex. Brasserie du Parc"></div>
     <div class="row2">
@@ -420,16 +445,16 @@ function viewPublish(){
       <ol>${["step1","step2","step3"].map((k,i)=>`<li${i+1===s?' aria-current="step"':""}${i+1<s?' class="past"':""}>${i+1}. ${t(k)}</li>`).join("")}</ol></div>
     <div class="pub-grid">
       <form id="pubForm" class="card" novalidate>${body}${nav}</form>
-      <div class="preview-wrap"><span class="eyebrow">${t("preview")}</span><ul class="jobs" id="pubPreview">${jobCard(previewJob())}</ul>
-        <p class="note">Les candidats voient votre annonce comme ceci dans la liste.</p></div>
+      <div class="preview-wrap"><span class="eyebrow">${t("preview")}</span><ul class="jobs" id="pubPreview">${jobCard(previewJob(),true)}</ul>
+        <p class="note">Les candidats voient votre annonce comme ceci dans la liste, avec le descriptif à dérouler.</p></div>
     </div></div>`;
 }
-function updatePreview(){const p=$("#pubPreview"); if(p){p.innerHTML=jobCard(previewJob()); p.querySelector("a").removeAttribute("href");}
+function updatePreview(){const p=$("#pubPreview"); if(p) p.innerHTML=jobCard(previewJob(),true);
   const tt=$("#totals"); if(tt){tt.innerHTML=totalsHtml(); const pb=$("#payBtn"); if(pb&&!pub.paying) pb.textContent=payLabel();
     const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
     const ch=$("#codeHint"); if(ch){ch.textContent=codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."; ch.style.color=codeOk()?"var(--sage)":""; ch.style.fontWeight=codeOk()?"700":"";}}}
-function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
+function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",tasks:["","",""],profile:["",""],urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
 function bindPublish(){
   const again=$("#pubAgain"); if(again){again.onclick=()=>{resetPub();render();window.scrollTo(0,0);};return;}
   const form=$("#pubForm"); updatePreview();
@@ -444,10 +469,14 @@ function bindPublish(){
     if(["p-city","p-city-other","p-city-prov"].includes(el.id)){ const o=pub.cityChoice===CITY_OTHER; const row=$("#cityOtherRow"); if(row) row.hidden=!o;
       if(el.id==="p-city" && o){ const ci=$("#p-city-other"); if(ci) ci.focus(); }
       syncCity(); setErr("f-city-other",""); setErr("f-city-prov",""); }
+    if(el.dataset.list) pub[el.dataset.list][+el.dataset.i]=el.value;
     if(el.name==="p-urgent") pub.urgent=el.value; if(el.name==="p-plan") pub.plan=el.value; if(el.name==="p-method") pub.method=el.value;
     const errFld={"p-code":"f-code","p-sdate":"f-sdate","p-stime":"f-stime","p-title":"f-title","p-company":"f-company","p-phone":"f-pphone","p-email":"f-pemail"}[el.id]; if(errFld) setErr(errFld,"");
     updatePreview();});
-  form.addEventListener("click",e=>{const lb=e.target.closest('label[for^="p-urg-"]'); if(!lb) return; const inp=$("#"+lb.htmlFor);
+  form.addEventListener("keydown",e=>{const el=e.target; if(e.key==="Enter" && el.dataset && el.dataset.list){ e.preventDefault(); addPoint(el.dataset.list,+el.dataset.i+1); }});
+  form.addEventListener("click",e=>{const ad=e.target.closest("[data-add]"); if(ad){ addPoint(ad.dataset.add); return; }
+    const dl=e.target.closest("[data-del]"); if(dl){ const [k,i]=dl.dataset.del.split(":"); pub[k].splice(+i,1); if(!pub[k].length) pub[k].push(""); redrawPoints(k, Math.min(+i,pub[k].length-1)); updatePreview(); return; }
+    const lb=e.target.closest('label[for^="p-urg-"]'); if(!lb) return; const inp=$("#"+lb.htmlFor);
     if(inp && inp.checked){ e.preventDefault(); inp.checked=false; pub.urgent=""; updatePreview(); }});
   const prev=$("#prevStep"); if(prev) prev.onclick=()=>{pub.step--;render();window.scrollTo(0,0);};
   form.addEventListener("submit",e=>{e.preventDefault();
@@ -476,7 +505,7 @@ function bindPublish(){
     setTimeout(()=>{
       const pj=previewJob(), free=codeOk();
       const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,maxApps:pub.plan==="essentiel"?SILVER_MAX:0,
-        desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:[],profile:[],phoneEmp:pub.phone});
+        desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:points(pub.tasks),profile:points(pub.profile),phoneEmp:pub.phone});
       if(pub.cityChoice===CITY_OTHER && !PROV[j.city]) PROV[j.city]=pub.cityProv;
       jobs.push(j); pub.paying=false; pub.done=j; pub.lastItw=pub.interview;
       toast(pubTotal().ttc>0?"Paiement accepté. Annonce publiée.":"Annonce publiée gratuitement.");

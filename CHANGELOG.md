@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.2] - 2026-12-29
+
+### Modifié
+- Publication d'une offre : la « Description courte » est remplacée par un descriptif structuré, « À propos de l'établissement », « Vos missions » et « Profil recherché », avec un point par ligne (bouton « + Ajouter un point », touche Entrée, bouton × pour retirer, 8 points maximum).
+- Liste des offres : chaque offre se déroule sur place avec « Voir le descriptif » (ou un clic sur la carte), comme dans l'app. Le titre et « Voir l'annonce complète » ouvrent la page de l'offre.
+- Aperçu en direct du descriptif à côté du formulaire. L'annonce publiée affiche les mêmes rubriques à puces que les offres de démonstration.
+
 ## [0.5.1] - 2026-12-29
 
 ### Modifié
