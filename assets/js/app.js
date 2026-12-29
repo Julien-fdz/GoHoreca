@@ -174,6 +174,40 @@ function heroVisual(live,urgentCount){
     ${urgentCount?`<span class="hero-badge">${urgentCount} offre${urgentCount>1?"s":""} urgente${urgentCount>1?"s":""}</span>`:""}
   </div>`;
 }
+/* Newsletter (Brevo) : deux listes, candidats et employeurs.
+   Coller ici l'adresse de chaque formulaire Brevo (Formulaires > Intégrer > « action » du code HTML).
+   Tant qu'elles sont vides, l'inscription est simulée (démo). */
+const BREVO_FORMS = { candidat:"", employeur:"" };
+const NL_TXT = {
+  candidat:"Les nouvelles offres Horeca près de chez vous, une fois par semaine.",
+  employeur:"Conseils de recrutement et nouveautés Horecrew, une fois par mois."};
+function newsletterBox(){ return `<section class="nl-box" aria-labelledby="nlTitle">
+  <div><h3 id="nlTitle">Restez au courant</h3><p id="nlSub">${NL_TXT.candidat}</p></div>
+  <form id="nlForm" novalidate>
+    <div class="seg nl-who" role="radiogroup" aria-label="Je suis">
+      <input type="radio" name="nl-who" id="nl-who-0" value="candidat" checked><label for="nl-who-0">Je cherche un job</label>
+      <input type="radio" name="nl-who" id="nl-who-1" value="employeur"><label for="nl-who-1">Je recrute</label></div>
+    <div class="nl-row"><label class="sr" for="nl-email">Votre e-mail</label>
+      <input id="nl-email" type="email" autocomplete="email" placeholder="Votre e-mail" required>
+      <button class="btn btn-primary" type="submit">Je m'inscris</button></div>
+    <label class="check nl-consent"><input type="checkbox" id="nl-ok"> <span>J'accepte de recevoir la newsletter ${BRAND}. Désinscription en un clic, à tout moment.</span></label>
+    <p class="nl-msg" id="nlMsg" role="status" aria-live="polite"></p>
+  </form></section>`; }
+function bindNewsletter(){ const f=$("#nlForm"); if(!f) return;
+  f.addEventListener("change",e=>{ if(e.target.name==="nl-who") $("#nlSub").textContent=NL_TXT[e.target.value]; });
+  f.addEventListener("submit",async e=>{ e.preventDefault();
+    const msg=$("#nlMsg"), em=$("#nl-email").value.trim(), who=f.querySelector("[name=nl-who]:checked").value;
+    const err=s=>{msg.textContent=s; msg.className="nl-msg err";};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return err("Indiquez une adresse e-mail valide.");
+    if(!$("#nl-ok").checked) return err("Cochez la case pour accepter de recevoir la newsletter.");
+    const btn=f.querySelector("button[type=submit]"); btn.disabled=true;
+    const url=BREVO_FORMS[who];
+    try{ if(url){ const d=new FormData(); d.append("EMAIL",em); d.append("OPT_IN","1"); d.append("email_address_check",""); d.append("locale","fr");
+        await fetch(url,{method:"POST",body:d,mode:"no-cors"}); }
+      f.reset(); $("#nlSub").textContent=NL_TXT.candidat;
+      msg.className="nl-msg ok"; msg.textContent= url ? "Merci ! Confirmez votre inscription grâce à l'e-mail que nous venons de vous envoyer." : "Merci ! (Démo : inscription simulée, la newsletter n'est pas encore branchée.)";
+    }catch(x){ err("L'inscription n'a pas pu être envoyée. Réessayez dans un instant."); }
+    btn.disabled=false; }); }
 function viewHome(){
   const live=liveJobs(), urgentCount=live.filter(j=>j.urgent).length;
   return `<section class="hero"><div class="wrap">
@@ -197,6 +231,7 @@ function viewHome(){
       <ul class="jobs" id="jobList"></ul>
       <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 89 € HTVA, Annonce Bronze (urgence 72 h) 49 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
       <div class="app-banner"><div><h3>${t("app_t")}</h3><p>${t("app_p")}</p></div><a class="btn btn-primary" href="app/">${t("app_cta")}</a></div>
+      ${newsletterBox()}
     </section>
   </div>`;
 }
@@ -630,6 +665,7 @@ function render(){
   const ld=document.getElementById("jobLd"); if(ld) ld.remove();
   $("#app").innerHTML=r.html;
   if(r.bind) r.bind();
+  bindNewsletter();
   document.querySelectorAll("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",false));
   document.querySelectorAll(`[data-nav="${r.nav}"]`).forEach(a=>a.setAttribute("aria-current","page"));
   applyStatic();

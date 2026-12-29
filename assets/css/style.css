@@ -146,6 +146,18 @@ a.apply-btn:hover,a.apply-btn:focus-visible{background:var(--accent-hover,var(--
 .app-banner{background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r);padding:18px;display:grid;gap:12px}
 .app-banner h3{font-size:1.2rem}
 .app-banner p{color:var(--ink-2);font-size:.93rem;margin-top:4px}
+.nl-box{background:var(--surface-2);border-radius:var(--r);padding:18px;display:grid;gap:12px}
+.nl-box h3{font-size:1.2rem}
+.nl-box p{color:var(--ink-2);font-size:.93rem;margin-top:4px}
+#nlForm{display:grid;gap:10px}
+.nl-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.nl-row input{min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px;font-size:1rem;width:100%}
+.nl-consent{font-size:.85rem;color:var(--ink-2);align-items:flex-start}
+.nl-msg{font-size:.9rem;font-weight:600;margin:0}
+.nl-msg:empty{display:none}
+.nl-msg.ok{color:var(--sage)}
+.nl-msg.err{color:var(--accent-ink)}
+@media (max-width:480px){.nl-row{grid-template-columns:1fr}}
 .app-banner .btn{justify-self:start}
 
 /* Page sections */
