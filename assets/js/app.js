@@ -116,7 +116,6 @@ function badges(j,full){
   let b="";
   if(boosted(j)) b+=`<span class="tag b-boost">★ Gold</span>`;
   if(j.urgent) b+=`<span class="tag b-urgent">${esc(urgentLabel(j.urgent,j))}</span>`;
-  if(j.extra72) b+=`<span class="tag b-x72">Urgence 72 h · encore ${Math.max(1,Math.ceil((expiresAt(j)-Date.now())/H))} h</span>`;
   if(isNew(j)) b+=`<span class="tag b-new">Nouveau</span>`;
   if(j.housing) b+=`<span class="tag b-house">Logement possible</span>`;
   if(j.tips) b+=`<span class="tag b-tips">Pourboires</span>`;

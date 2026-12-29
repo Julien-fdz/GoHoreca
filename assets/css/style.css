@@ -121,7 +121,9 @@ button,input,select,textarea{font:inherit;color:inherit}
  .b-x72{background:var(--gold-soft);color:var(--gold)}
 .b-boost{background:var(--gold-soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .job-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:.82rem;gap:8px}
-.job-foot b{color:var(--accent);font-weight:800}
+.job-foot b{background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:.95rem;padding:10px 18px;border-radius:12px;box-shadow:0 2px 8px rgba(196,67,28,.25);transition:background .15s,transform .15s;white-space:nowrap}
+.job:hover .job-foot b,.job:focus-visible .job-foot b{background:var(--accent-hover,var(--accent));transform:translateY(-1px)}
+@media (max-width:560px){.job-foot b{padding:9px 14px;font-size:.9rem}}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--ink-2);display:grid;gap:12px;justify-items:center}
 .emp-banner{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:18px;display:grid;gap:12px}
 .emp-banner h3{font-size:1.2rem}
