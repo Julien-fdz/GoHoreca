@@ -1,6 +1,9 @@
 /* Horecrew mobile - fil d'offres en deux onglets.
    Emplois = CDI / CDD. Extras & urgences = Extra, Flexi-job, Étudiant.
-   Offres triées de la plus récente à la plus ancienne. Aucune recherche. */
+   Offres triées de la plus récente à la plus ancienne, sauf les annonces Gold
+   de moins de 7 jours, affichées « À la une » en haut. Aucune recherche.
+   Mêmes règles que le site selon la formule :
+   Bronze = urgence 72 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, badge et contour dorés. */
 (function () {
   "use strict";
 
@@ -10,6 +13,8 @@
   var H = 3600 * 1000;
   var STABLE = ["CDI", "CDD"];
   var TAB_KEY = "horecrew_onglet";
+  var DUREE_H = { bronze: 72, silver: 14 * 24, gold: 30 * 24 };
+  var GOLD_TOP_H = 7 * 24;
 
   var list = document.getElementById("liste");
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -46,6 +51,9 @@
     if (h < 7 * 24) return "Cette semaine";
     return "Plus ancien";
   }
+
+  function formule(o) { return DUREE_H[o.formule] ? o.formule : "silver"; }
+  function isGoldTop(o) { return formule(o) === "gold" && Date.now() - o.at < GOLD_TOP_H * H; }
 
   function payText(o) {
     return o.salaire + ({ h: "/h", mois: "/mois", prestation: " / prestation" }[o.unite] || "");
@@ -99,7 +107,9 @@
   function card(o) {
     var extra = groupOf(o) === "extras";
     var urgent = !!o.urgence;
-    return '<article class="job' + (extra && urgent ? " is-urgent" : "") + '">' +
+    var f = formule(o);
+    var cls = f === "gold" ? " is-gold" : (extra && urgent ? " is-urgent" : "");
+    return '<article class="job' + cls + '">' +
       '<div class="job-head"><div class="job-main">' +
         "<h2>" + esc(o.titre) + "</h2>" +
         '<p class="co">' + esc(o.etablissement) + " · " + esc(o.ville) + "</p>" +
@@ -107,12 +117,13 @@
       '<div class="meta"><span class="pay">' + esc(payText(o)) + "</span>" +
         '<span class="tag' + (extra ? "" : " stable") + '">' + esc(o.contrat) + "</span>" +
         '<span class="tag">' + esc(o.horaire) + "</span>" +
+        (f === "gold" ? '<span class="tag gold">★ Gold</span>' : "") +
         (urgent ? '<span class="tag urgent">' + esc(o.urgence) + "</span>" : "") +
       "</div>" +
       details(o) +
       '<div class="actions">' +
         '<a class="btn btn-apply" href="' + SITE_URL + "#postuler-" + encodeURIComponent(o.id) + '">' + (extra ? "Je suis dispo" : "Postuler en 30 s") + "</a>" +
-        '<a class="btn btn-wa" href="' + esc(waLink(o)) + '" target="_blank" rel="noopener" aria-label="Contacter via WhatsApp pour ' + esc(o.titre) + '">' + WA_ICON + "</a>" +
+        (f === "bronze" ? '<a class="btn btn-wa" href="' + esc(waLink(o)) + '" target="_blank" rel="noopener" aria-label="Contacter via WhatsApp pour ' + esc(o.titre) + '">' + WA_ICON + "</a>" : "") +
       "</div></article>";
   }
 
@@ -129,6 +140,11 @@
       return;
     }
     var html = "", lastDay = "";
+    var top = items.filter(isGoldTop);
+    if (top.length) {
+      html += '<h2 class="day">À la une</h2>' + top.map(card).join("");
+      items = items.filter(function (o) { return !isGoldTop(o); });
+    }
     items.forEach(function (o) {
       var d = dayLabel(o.at);
       if (d !== lastDay) { html += '<h2 class="day">' + d + "</h2>"; lastDay = d; }
@@ -174,7 +190,7 @@
           copy.at = o.publiee_le ? Date.parse(o.publiee_le) : now - (o.age_h || 0) * H;
           return copy;
         }).filter(function (o) {
-          return !o.expire_h || now - o.at < o.expire_h * H;
+          return now - o.at < DUREE_H[formule(o)] * H;
         }).sort(function (a, b) { return b.at - a.at; });
         document.querySelector('[data-count="emplois"]').textContent = offres.filter(function (o) { return groupOf(o) === "emplois"; }).length;
         document.querySelector('[data-count="extras"]').textContent = offres.filter(function (o) { return groupOf(o) === "extras"; }).length;

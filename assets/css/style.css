@@ -104,7 +104,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .jobs{display:grid;gap:12px;list-style:none;margin:0;padding:0}
 .job{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;color:var(--ink);text-decoration:none;position:relative;transition:border-color .15s,box-shadow .15s}
 .job:hover{border-color:var(--ink-2);box-shadow:var(--shadow)}
-.job.boost{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.job.boost{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .job-top{display:flex;gap:12px;align-items:flex-start}
 .avatar{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-weight:750;font-size:1.1rem;background:var(--surface-2);color:var(--ink-2)}
 .job-main{min-width:0;flex:1}
@@ -119,9 +119,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .b-house{background:var(--sage-soft);color:var(--sage)}
 .b-tips{background:var(--gold-soft);color:var(--gold)}
  .b-x72{background:var(--gold-soft);color:var(--gold)}
-.b-boost{background:var(--accent-soft);color:var(--accent-ink)}
+.b-boost{background:var(--gold-soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .job-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:.82rem;gap:8px}
-.job-foot b{color:var(--accent);font-weight:800}
+.job-foot b{background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:.95rem;padding:10px 18px;border-radius:12px;box-shadow:0 2px 8px rgba(196,67,28,.25);transition:background .15s,transform .15s;white-space:nowrap}
+.job:hover .job-foot b,.job:focus-visible .job-foot b{background:var(--accent-hover,var(--accent));transform:translateY(-1px)}
+@media (max-width:560px){.job-foot b{padding:9px 14px;font-size:.9rem}}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--ink-2);display:grid;gap:12px;justify-items:center}
 .emp-banner{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:18px;display:grid;gap:12px}
 .emp-banner h3{font-size:1.2rem}
@@ -155,7 +157,7 @@ form{display:grid;gap:18px}
 .fld{display:grid;gap:6px}
 .fld>label,.fld legend,.lbl{font-weight:700;font-size:.95rem}
 .fld .hint{font-size:.83rem;color:var(--muted)}
-.fld input[type=text],.fld input[type=tel],.fld input[type=email],.fld select,.fld textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px;font-size:1rem}
+.fld input[type=text],.fld input[type=tel],.fld input[type=email],.fld input[type=date],.fld select,.fld textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px;font-size:1rem}
 .fld textarea{min-height:110px;resize:vertical}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink-2)}
 .fld.err input,.fld.err select{border-color:var(--accent)}
@@ -205,6 +207,7 @@ fieldset.fld legend{padding:0;margin-bottom:6px}
 .plan input:checked+label{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft)}
 .plan input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
 .plan b{font-size:1.05rem}
+.plan-tag{font-family:var(--f-body);font-style:italic;font-weight:600;font-size:.8rem;color:var(--accent);margin-left:6px;letter-spacing:0}
 .plan .price{font-family:var(--f-display);font-weight:750;font-size:1.4rem;font-variant-numeric:tabular-nums}
 .plan .desc{grid-column:1/-1;font-size:.88rem;color:var(--ink-2)}
 .addon{border:1.5px solid var(--sage);background:var(--sage-soft);border-radius:var(--r);padding:16px}
@@ -293,9 +296,10 @@ footer nav a{color:var(--ink-2);min-height:44px;display:inline-flex;align-items:
   .search{grid-template-columns:1.4fr 1fr auto}
   .row2{grid-template-columns:1fr 1fr}
   .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .price-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:960px){
+  .price-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   body{padding-bottom:0}
   .bnav{display:none}
   .topnav{display:flex}

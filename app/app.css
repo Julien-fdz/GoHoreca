@@ -2,6 +2,7 @@
 :root {
   --bg: #FBF6EE; --surface: #FFFFFF; --surface-2: #F4ECDF; --line: #E6DACA;
   --ink: #1D1A17; --ink-2: #5A5048; --muted: #7A6E63;
+  --gold: #8A5A00; --gold-soft: #F8EBC9;
   --accent: #C4431C; --accent-hover: #A93815; --logo: #E4572E; --on-accent: #FFFFFF;
   --wa: #1F7A45; --sage-soft: #E3ECE2; --sage-ink: #3E5A44;
   --tab-on: #1D1A17; --tab-on-extra: #C4431C; --focus: #1D5FD1;
@@ -12,6 +13,7 @@
   :root {
     --bg: #171411; --surface: #211D19; --surface-2: #2A2520; --line: #3A332C;
     --ink: #F4EDE3; --ink-2: #CFC3B5; --muted: #A99C8E;
+    --gold: #E9C46A; --gold-soft: #3A2F17;
     --accent: #F0794F; --accent-hover: #F59372; --on-accent: #1A1512;
     --sage-soft: #22302A; --sage-ink: #A3C2A8;
     --tab-on: #F4EDE3; --tab-on-extra: #F0794F; --focus: #8AB4FF;
@@ -67,6 +69,7 @@ a { color: var(--accent); }
   padding: 14px; display: grid; gap: 10px;
 }
 .job.is-urgent { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.job.is-gold { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .job-head { display: flex; gap: 12px; align-items: flex-start; }
 .job-main { flex: 1; min-width: 0; }
 .job h2 { margin: 0; font-family: var(--f-display); font-weight: 650; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
@@ -77,6 +80,7 @@ a { color: var(--accent); }
 .tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: var(--surface-2); color: var(--ink-2); }
 .tag.stable { background: var(--sage-soft); color: var(--sage-ink); }
 .tag.urgent { background: var(--accent); color: var(--on-accent); }
+.tag.gold { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 /* Descriptif déroulable */
 .desc { border-top: 1px solid var(--line); margin: 0 -14px; }
 .desc summary {
@@ -102,6 +106,7 @@ a { color: var(--accent); }
 .share { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
 
 .actions { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
+.actions:has(> :only-child) { grid-template-columns: 1fr; }
 .btn {
   min-height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 15px; text-decoration: none;
