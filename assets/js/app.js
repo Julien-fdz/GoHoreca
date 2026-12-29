@@ -93,8 +93,10 @@ const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/
 const initials = s => esc(String(s).split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase());
 function ago(ts){const h=Math.floor((Date.now()-ts)/H); if(h<1) return LANG==="nl"?"Zonet":"À l'instant"; if(h<24) return (LANG==="nl"?"":"Il y a ")+h+" h"+(LANG==="nl"?" geleden":""); const d=Math.floor(h/24); return d===1?(LANG==="nl"?"Gisteren":"Hier"):(LANG==="nl"?d+" dagen geleden":"Il y a "+d+" j");}
 const isNew = j => Date.now()-j.at < 24*H;
-const URGENCES = [["","Recherche normale"],["soir","Ce soir"],["weekend","Ce week-end"],["semaine","Cette semaine"],["asap","Dès que possible"]];
-const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(({soir:"ce soir",weekend:"ce week-end",semaine:"cette semaine",asap:"dès que possible"})[u]||"ce soir");
+/* Urgence facultative : aucun choix = annonce normale. Recliquer sur le choix le retire. */
+const URGENCES = [["soir","En soirée"],["semaine","En semaine"],["weekend","Les week-ends"],["saison","Saisonnier"],["depannage","Dépannage"],["asap","Dès que possible"]];
+const URG_TXT = Object.fromEntries(URGENCES.map(([v,l])=>[v,l.toLowerCase()]));
+const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(URG_TXT[u]||"en soirée");
 const X72 = 72*H;
 /* Durée selon la formule : Bronze 72 h, Silver 14 jours, Gold 30 jours. */
 const SILVER_DAYS = 14;
@@ -375,7 +377,7 @@ function viewPublish(){
     <fieldset class="fld"><legend>Type de contrat</legend>${seg("p-contract",CONTRACTS,"radio",pub.contract)}</fieldset>
     <fieldset class="fld"><legend>Horaire</legend><div class="seg">${Object.entries(SCHEDULES).map(([k,v],i)=>`<input type="radio" name="p-schedule" id="p-sch-${i}" value="${k}"${pub.schedule===k?" checked":""}><label for="p-sch-${i}">${v}</label>`).join("")}</div></fieldset>
     <fieldset class="fld" id="f-pay"><legend>Salaire indicatif</legend>
-      ${seg("p-paymode",["Montant fixe","Fourchette"],"radio",pub.payMode==="fourchette"?"Fourchette":"Montant fixe")}
+      ${seg("p-paymode",["Montant fixe","Fourchette"],"radio",pub.payMode==="fourchette"?"Fourchette":"Montant fixe").replace('class="seg"','class="seg seg-pay"')}
       <div class="pay-row">
         <span class="pay-word" id="payWordFrom"${pub.payMode==="fourchette"?"":" hidden"}>Entre</span>
         <span class="pay-amount"><input id="p-pay-min" type="text" inputmode="decimal" data-k="payMin" value="${esc(pub.payMin)}" placeholder="${pub.payMode==="fourchette"?"2 400":"2 600"}" aria-label="${pub.payMode==="fourchette"?"Montant minimum":"Montant"}"><span aria-hidden="true">€</span></span>
@@ -385,7 +387,7 @@ function viewPublish(){
       </div>
       <span class="hint">Facultatif, mais les annonces avec un salaire reçoivent plus de candidatures. Ex. 15,50 € brut / heure, ou entre 2 400 € et 2 900 € brut / mois.</span>
     </fieldset>
-    <fieldset class="fld"><legend>Urgence</legend><div class="seg">${URGENCES.map(([v,l],i)=>`<input type="radio" name="p-urgent" id="p-urg-${i}" value="${v}"${pub.urgent===v?" checked":""}><label for="p-urg-${i}">${l}</label>`).join("")}</div></fieldset>
+    <fieldset class="fld"><legend>Urgence <small class="opt">(facultatif)</small></legend><div class="seg seg-urg">${URGENCES.map(([v,l],i)=>`<input type="radio" name="p-urgent" id="p-urg-${i}" value="${v}"${pub.urgent===v?" checked":""}><label for="p-urg-${i}">${l}</label>`).join("")}</div><p class="hint">Laissez vide pour une annonce normale. Recliquez sur un choix pour le retirer.</p></fieldset>
     <div class="fld"><label for="p-desc">Description courte</label><textarea id="p-desc" data-k="desc" placeholder="L'établissement, l'équipe, les missions, ce que vous offrez.">${esc(pub.desc)}</textarea></div>`;
   if(s===2) body=`
     <div class="fld" id="f-company"><label for="p-company">Nom de l'établissement *</label><input id="p-company" type="text" data-k="company" value="${esc(pub.company)}" autocomplete="organization" placeholder="Ex. Brasserie du Parc"></div>
@@ -445,6 +447,8 @@ function bindPublish(){
     if(el.name==="p-urgent") pub.urgent=el.value; if(el.name==="p-plan") pub.plan=el.value; if(el.name==="p-method") pub.method=el.value;
     const errFld={"p-code":"f-code","p-sdate":"f-sdate","p-stime":"f-stime","p-title":"f-title","p-company":"f-company","p-phone":"f-pphone","p-email":"f-pemail"}[el.id]; if(errFld) setErr(errFld,"");
     updatePreview();});
+  form.addEventListener("click",e=>{const lb=e.target.closest('label[for^="p-urg-"]'); if(!lb) return; const inp=$("#"+lb.htmlFor);
+    if(inp && inp.checked){ e.preventDefault(); inp.checked=false; pub.urgent=""; updatePreview(); }});
   const prev=$("#prevStep"); if(prev) prev.onclick=()=>{pub.step--;render();window.scrollTo(0,0);};
   form.addEventListener("submit",e=>{e.preventDefault();
     if(pub.step===1){ const pc=payCheck(); setErr("f-title",pub.title.trim()?"":"Indiquez l'intitulé du poste."); setErr("f-pay",pc.err);
