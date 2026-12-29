@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.6.0] - 2026-12-29
+
+### Ajouté
+- Newsletter : encadré « Restez au courant » sur la page d'accueil, avec deux listes (« Je cherche un job » et « Je recrute »), case de consentement RGPD et vérification de l'e-mail. Inscription simulée tant que Brevo n'est pas branché (`BREVO_FORMS`).
+
 ## [0.5.2] - 2026-12-29
 
 ### Modifié
