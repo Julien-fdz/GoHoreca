@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.4] - 2026-12-30
+
+### Ajouté
+- Logo de l'établissement : l'employeur peut ajouter son logo en publiant une offre (PNG, JPG ou WebP, 5 Mo maximum, réduit automatiquement). Il remplace les initiales dans la liste des offres, l'aperçu et la page de l'offre.
+
 ## [0.5.3] - 2026-12-30
 
 ### Ajouté
