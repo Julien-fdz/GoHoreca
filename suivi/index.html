@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Horecrew · Suivi du projet</title>
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#FBF6EE;--surface:#FFFFFF;--surface-2:#F4ECDF;--line:#E6DACA;--ink:#1D1A17;--ink-2:#5A5048;--muted:#7A6E63;--accent:#C4431C;--accent-soft:#FBE3D8;--sage:#3E5A44;--sage-soft:#E3ECE2;--gold:#7A4F00;--gold-soft:#F8EBC9;--focus:#1D5FD1}
+@media (prefers-color-scheme:dark){:root{--bg:#171411;--surface:#211D19;--surface-2:#2A2520;--line:#3A332C;--ink:#F4EDE3;--ink-2:#CFC3B5;--muted:#A99C8E;--accent:#F0794F;--accent-soft:#3D241A;--sage:#A3C2A8;--sage-soft:#22302A;--gold:#E9C46A;--gold-soft:#3A2F17;--focus:#8AB4FF;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:22px}
+header{display:grid;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:#E4572E;display:grid;place-items:center;flex:none}
+h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.7rem;letter-spacing:-.01em}
+h2{margin:0 0 12px;font-family:Georgia,"Times New Roman",serif;font-size:1.25rem}
+.sub{margin:0;color:var(--ink-2)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:.9rem;text-decoration:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi > span{display:block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi b{display:block;font-size:1.2rem;margin-top:2px}
+.ok{color:var(--sage)}.ko{color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;background:var(--surface-2);color:var(--ink-2)}
+.step.done .dot{background:var(--sage-soft);color:var(--sage)}
+.step.now .dot{background:var(--accent);color:#fff}
+.step h3{margin:4px 0 2px;font-size:1rem}
+.step p{margin:0;font-size:.9rem;color:var(--ink-2)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.step.done .bar i{background:var(--sage)}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.t-done{background:var(--sage-soft);color:var(--sage)}.t-now{background:var(--accent-soft);color:var(--accent)}.t-next{background:var(--surface-2);color:var(--ink-2)}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--gold-soft)}
+.todo li b{color:var(--gold);flex:none}
+.todo small{display:block;color:var(--ink-2)}
+.feed{list-style:none;margin:0;padding:0;display:grid}
+.feed li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.feed li:last-child{border-bottom:0}
+.feed a{color:var(--ink);text-decoration:none;font-weight:600}
+.feed time{flex:none;font-size:.85rem;color:var(--muted)}
+details{border-bottom:1px solid var(--line)}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;padding:10px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary span{font-weight:500;color:var(--muted);font-size:.9rem}
+details ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2);font-size:.93rem}
+.muted{color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.9A4 4 0 0 1 7.5 6.2a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V20H6z"/><path d="M6 17h12"/></svg></span>
+      <h1>Horecrew · Suivi du projet</h1>
+    </div>
+    <p class="sub">Où en est le projet, ce qui vient ensuite et ce qui t'attend. Mis à jour automatiquement depuis GitHub.</p>
+    <nav class="links" aria-label="Liens du projet">
+      <a href="../">Site</a><a href="../app/">App mobile</a><a href="https://github.com/Julien-fdz/HoreCrew">Projet GitHub</a><a href="https://claude.ai/artifact/EzQkW6ebAwrr2B94L2Xs79" title="Page privée : visible seulement par Julien">Étude de marché</a>
+    </nav>
+  </header>
+
+  <section class="kpis" aria-label="État du projet">
+    <div class="kpi"><span>Version en ligne</span><b id="k-version">…</b></div>
+    <div class="kpi"><span>État du site</span><b id="k-status">…</b></div>
+    <div class="kpi"><span>Dernière mise à jour</span><b id="k-last">…</b></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-road">
+    <h2 id="t-road">Les étapes jusqu'au lancement</h2>
+    <ol class="steps" id="roadmap"><li class="muted">Chargement…</li></ol>
+  </section>
+
+  <section class="card" aria-labelledby="t-todo">
+    <h2 id="t-todo">À faire de ton côté</h2>
+    <ul class="todo" id="todo"><li class="muted">Chargement…</li></ul>
+  </section>
+
+  <section class="card" aria-labelledby="t-feed">
+    <h2 id="t-feed">Dernières mises à jour</h2>
+    <ul class="feed" id="feed"><li class="muted">Chargement…</li></ul>
+  </section>
+
+  <section class="card" aria-labelledby="t-hist">
+    <h2 id="t-hist">Historique des versions</h2>
+    <div id="history"><p class="muted">Chargement…</p></div>
+  </section>
+
+  <p class="muted" id="foot">Données lues sur GitHub au chargement de la page.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var REPO = "Julien-fdz/HoreCrew";
+  var API = "https://api.github.com/repos/" + REPO;
+  var RAW = "https://raw.githubusercontent.com/" + REPO + "/";
+
+  /* Étapes jusqu'au lancement : chaque étape correspond à une branche et à sa fiche. */
+  var STEPS = [
+    { title: "App mobile et nouvelle page d'accueil", text: "Prototype en ligne, offres de démonstration.", done: true },
+    { title: "Base de données Supabase", text: "Vraies offres, vraies candidatures, comptes employeurs.", pr: 3, branch: "feature/supabase-base-de-donnees", file: "supabase-base-de-donnees.md" },
+    { title: "Dépôt privé et Cloudflare Pages", text: "Protéger le code et publier le site gratuitement depuis un dépôt privé.", pr: 19, branch: "feature/depot-prive-cloudflare", file: "depot-prive-cloudflare.md" },
+    { title: "Nom de domaine horecrew.be", text: "Adresse définitive et e-mail pro.", pr: 4, branch: "feature/nom-de-domaine", file: "nom-de-domaine.md" },
+    { title: "Pages légales", text: "Mentions légales, RGPD, conditions générales.", pr: 6, branch: "feature/pages-legales", file: "pages-legales.md" },
+    { title: "Lancement", text: "Ouverture au public, premiers établissements, annonces payantes.", milestone: true },
+    { title: "Paiement des annonces (Mollie)", text: "Packs de crédits, à la fin de la période gratuite.", pr: 5, branch: "feature/paiement-mollie", file: "paiement-mollie.md" }
+  ];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function getJSON(url) { return fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function getText(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
+  function dateFr(iso) { return new Date(iso).toLocaleDateString("fr-BE", { day: "numeric", month: "short", year: "numeric" }); }
+  function since(iso) {
+    var m = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (m < 60) return "il y a " + Math.max(1, m) + " min";
+    var h = Math.round(m / 60); if (h < 24) return "il y a " + h + " h";
+    var d = Math.round(h / 24); return d === 1 ? "hier" : "il y a " + d + " jours";
+  }
+  function parseChecklist(md) {
+    var lines = md.split("\n").filter(function (l) { return /^- \[( |x)\] /.test(l); });
+    var done = lines.filter(function (l) { return l.indexOf("- [x]") === 0; }).length;
+    var mine = lines.filter(function (l) { return /^- \[ \] Toi ?:/.test(l); }).map(function (l) { return l.replace(/^- \[ \] Toi ?: ?/, ""); });
+    return { total: lines.length, done: done, mine: mine };
+  }
+  function clean(s) { s = s.replace(/`/g, "").replace(/\*/g, ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  var prsP = getJSON(API + "/pulls?state=all&per_page=50").catch(function () { return []; });
+
+  /* Indicateurs */
+  getJSON(API + "/releases/latest").then(function (r) { $("k-version").textContent = r.tag_name; })
+    .catch(function () { $("k-version").textContent = "—"; });
+  getJSON(API + "/actions/runs?branch=main&per_page=5").then(function (d) {
+    var runs = d.workflow_runs || [];
+    var bad = runs.slice(0, 2).some(function (r) { return r.conclusion && r.conclusion !== "success"; });
+    $("k-status").innerHTML = bad ? '<span class="ko">À vérifier</span>' : '<span class="ok">En ligne ✓</span>';
+    if (runs[0]) $("k-last").textContent = since(runs[0].updated_at);
+  }).catch(function () { $("k-status").textContent = "—"; $("k-last").textContent = "—"; });
+
+  /* Étapes + tâches */
+  prsP.then(function (prs) {
+    var byNum = {}; prs.forEach(function (p) { byNum[p.number] = p; });
+    return Promise.all(STEPS.map(function (s) {
+      if (s.done || s.milestone) return Promise.resolve(s);
+      var pr = byNum[s.pr];
+      if (pr && pr.merged_at) { s.done = true; return Promise.resolve(s); }
+      return getText(RAW + s.branch + "/docs/fonctionnalites/" + s.file)
+        .then(function (md) { s.check = parseChecklist(md); return s; })
+        .catch(function () { return s; });
+    }));
+  }).then(function (steps) {
+    var current = -1;
+    steps.forEach(function (s, i) { if (current < 0 && !s.done) current = i; });
+    $("roadmap").innerHTML = steps.map(function (s, i) {
+      var state = s.done ? "done" : (i === current ? "now" : "next");
+      var label = s.done ? '<span class="tag t-done">Terminé</span>' : (i === current ? '<span class="tag t-now">Prochaine étape</span>' : '<span class="tag t-next">À venir</span>');
+      var pct = s.done ? 100 : (s.check && s.check.total ? Math.round(s.check.done / s.check.total * 100) : 0);
+      var prog = s.milestone ? "" : '<div class="bar" role="img" aria-label="' + pct + ' % fait"><i style="width:' + pct + '%"></i></div>' +
+        (s.check && !s.done ? '<p class="muted">' + s.check.done + " tâche" + (s.check.done > 1 ? "s" : "") + " faite" + (s.check.done > 1 ? "s" : "") + " sur " + s.check.total + (s.pr ? ' · <a href="https://github.com/' + REPO + "/pull/" + s.pr + '">fiche</a>' : "") + "</p>" : "");
+      return '<li class="step ' + state + '"><span class="dot" aria-hidden="true">' + (s.done ? "✓" : i + 1) + "</span><div><h3>" + esc(s.title) + label + "</h3><p>" + esc(s.text) + "</p>" + prog + "</div></li>";
+    }).join("");
+
+    var todo = [];
+    steps.forEach(function (s, i) {
+      if (s.check) s.check.mine.forEach(function (t) { todo.push({ t: t, step: s.title, first: i === current }); });
+    });
+    todo.sort(function (a, b) { return (b.first ? 1 : 0) - (a.first ? 1 : 0); });
+    $("todo").innerHTML = todo.length ? todo.slice(0, 8).map(function (x) {
+      return "<li><b>" + (x.first ? "Maintenant" : "Ensuite") + "</b><span>" + esc(clean(x.t)) + "<small>" + esc(x.step) + "</small></span></li>";
+    }).join("") : '<li><span>Rien pour l\'instant 🎉</span></li>';
+  });
+
+  /* Dernières mises à jour */
+  prsP.then(function (prs) {
+    var merged = prs.filter(function (p) { return p.merged_at; }).sort(function (a, b) { return new Date(b.merged_at) - new Date(a.merged_at); }).slice(0, 8);
+    $("feed").innerHTML = merged.length ? merged.map(function (p) {
+      return '<li><a href="' + esc(p.html_url) + '">' + esc(p.title) + '</a><time datetime="' + esc(p.merged_at) + '">' + dateFr(p.merged_at) + "</time></li>";
+    }).join("") : '<li class="muted">Aucune mise à jour trouvée.</li>';
+  });
+
+  /* Historique des versions (CHANGELOG.md) */
+  getText(RAW + "main/CHANGELOG.md").then(function (md) {
+    var versions = [], cur = null;
+    md.split("\n").forEach(function (l) {
+      var m = l.match(/^## \[(.+?)\](?: - (.+))?/);
+      if (m) { cur = { v: m[1], d: m[2] || "", items: [] }; versions.push(cur); return; }
+      if (cur && /^- /.test(l)) cur.items.push(clean(l.slice(2)));
+    });
+    $("history").innerHTML = versions.slice(0, 8).map(function (v, i) {
+      return "<details" + (i === 0 ? " open" : "") + "><summary>v" + esc(v.v) + "<span>" + esc(v.d) + "</span></summary><ul>" +
+        v.items.map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") + "</ul></details>";
+    }).join("");
+  }).catch(function () { $("history").innerHTML = '<p class="muted">Historique indisponible pour le moment.</p>'; });
+
+  $("foot").textContent = "Données lues sur GitHub le " + new Date().toLocaleString("fr-BE", { dateStyle: "long", timeStyle: "short" }) + ".";
+})();
+</script>
+</body>
+</html>

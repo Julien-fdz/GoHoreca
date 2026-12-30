@@ -30,7 +30,7 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('app/manifest.webmanifest','utf8'))"
 
       - name: Validation HTML
-        run: npx --yes html-validate@9 index.html 404.html app/index.html
+        run: npx --yes html-validate@9 index.html 404.html app/index.html suivi/index.html
 
       - name: Fichiers référencés présents
         run: |
