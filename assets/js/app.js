@@ -90,6 +90,8 @@ let nextId = 100;
 const $ = (s,r=document)=>r.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+/* Logo de l'établissement : image si l'employeur en a ajouté une, sinon ses initiales. */
+const avatar = (j,cls="avatar") => j.logo ? `<span class="${cls} avatar-img" aria-hidden="true"><img src="${esc(j.logo)}" alt=""></span>` : `<span class="${cls}" aria-hidden="true">${initials(j.company)}</span>`;
 const initials = s => esc(String(s).split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase());
 function ago(ts){const h=Math.floor((Date.now()-ts)/H); if(h<1) return LANG==="nl"?"Zonet":"À l'instant"; if(h<24) return (LANG==="nl"?"":"Il y a ")+h+" h"+(LANG==="nl"?" geleden":""); const d=Math.floor(h/24); return d===1?(LANG==="nl"?"Gisteren":"Hier"):(LANG==="nl"?d+" dagen geleden":"Il y a "+d+" j");}
 const isNew = j => Date.now()-j.at < 24*H;
@@ -150,7 +152,7 @@ const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
 function jobCard(j,preview){
   const apply = preview ? `<span class="apply-btn">${t("apply30")} →</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply30")} →</a>`;
   return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">
-    <div class="job-top"><span class="avatar" aria-hidden="true">${initials(j.company)}</span>
+    <div class="job-top">${avatar(j)}
       <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div>
       <div class="pay">${esc(j.pay)}<small>${esc(j.unit.split(" ").slice(0,3).join(" "))}</small></div></div>
     <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div>
@@ -235,7 +237,7 @@ function viewDetail(j){
         <div class="detail-head">
           <span class="eyebrow">${CATS[j.cat]} · ${ago(j.at)}</span>
           <h1>${esc(j.title)}</h1>
-          <p style="font-weight:700;color:var(--ink-2)">${esc(j.company)} · ${esc(j.city)} <span style="font-weight:500;color:var(--muted)">(${esc(PROV[j.city]||"")})</span></p>
+          <p class="dh-co" style="font-weight:700;color:var(--ink-2)">${j.logo?avatar(j,"avatar dh-logo"):""}${esc(j.company)} · ${esc(j.city)} <span style="font-weight:500;color:var(--muted)">(${esc(PROV[j.city]||"")})</span></p>
           <div class="meta" style="margin:0">${badges(j)}</div>
         </div>
         <dl class="facts">
@@ -335,7 +337,7 @@ const FREE = false;
 /* Option Shortlist désactivée tant que l'enregistrement d'agence de recrutement n'est pas vérifié. */
 const SHORTLIST = false;
 const BOOST_DAYS = 7;
-const pub = {step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",tasks:["","",""],profile:["",""],plan:"essentiel",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
+const pub = {logo:"",step:1,title:"",cat:"cuisine",contract:"CDI",schedule:"coupe",pay:"",payMode:"fixe",payMin:"",payMax:"",unit:"brut / mois",city:"Bruxelles",cityChoice:"Bruxelles",cityOther:"",cityProv:"",urgent:"",desc:"",company:"",contact:"",phone:"",email:"",housing:false,tips:false,perk:"",tasks:["","",""],profile:["",""],plan:"essentiel",interview:false,method:"bancontact",paying:false,done:null,code:"",shiftDate:"",shiftTime:""};
 const codeOk = () => FREE;
 function pubTotal(){const base=PLANS[pub.plan].price, disc=codeOk()?base:0, itw=(!FREE&&pub.interview)?ITW:0;
   const ht=base-disc+itw; const tva=Math.round(ht*21)/100; return {base,disc,itw,ht,tva,ttc:Math.round((ht+tva)*100)/100};}
@@ -365,7 +367,7 @@ const CITY_OTHER = "__autre";
 const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return t ? t.charAt(0).toUpperCase()+t.slice(1) : ""; };
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
 function previewJob(){const x=pub.plan==="extra";
-  return {id:0,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
+  return {id:0,logo:pub.logo,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
   pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),desc:pub.desc,tasks:pub.tasks,profile:pub.profile,urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
 /* Descriptif structuré : à propos + listes à points (missions, profil). */
 const MAX_POINTS = 8;
@@ -382,6 +384,13 @@ function descHtml(about,tasks,profile){ const t=points(tasks), p=points(profile)
   return (about.trim()?`<p>${esc(about.trim())}</p>`:"")
     + (t.length?`<h2>Vos missions</h2><ul>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"")
     + (p.length?`<h2>Profil recherché</h2><ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""); }
+/* Réduit le logo à 192 px (carré, centré, fond blanc) pour l'afficher vite et le stocker léger. */
+function resizeLogo(file){ return new Promise((ok,ko)=>{ const r=new FileReader(); r.onerror=ko; r.onload=()=>{ const im=new Image(); im.onerror=ko; im.onload=()=>{
+  const S=192, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,S,S);
+  const k=Math.min(S/im.width,S/im.height), w=im.width*k, h=im.height*k; x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+  ok(c.toDataURL("image/jpeg",.85)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+function refreshLogo(){ const p=$("#logoPrev"); if(p) p.innerHTML=avatar({logo:pub.logo,company:pub.company||"?"});
+  const d=$("#logoDel"); if(d) d.hidden=!pub.logo; const l=document.querySelector('label[for="p-logo"]'); if(l) l.textContent=pub.logo?"Changer le logo":"Ajouter un logo"; }
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
@@ -418,6 +427,11 @@ function viewPublish(){
     ${bulletsFld("profile","Profil recherché","Ex. 3 ans comme responsable de salle")}`;
   if(s===2) body=`
     <div class="fld" id="f-company"><label for="p-company">Nom de l'établissement *</label><input id="p-company" type="text" data-k="company" value="${esc(pub.company)}" autocomplete="organization" placeholder="Ex. Brasserie du Parc"></div>
+    <div class="fld" id="f-logo"><span class="lbl">Logo de l'établissement <small class="opt">(facultatif)</small></span>
+      <div class="logo-row"><span id="logoPrev">${avatar({logo:pub.logo,company:pub.company||"?"})}</span>
+        <label class="btn btn-ghost btn-sm" for="p-logo">${pub.logo?"Changer le logo":"Ajouter un logo"}</label><input id="p-logo" class="sr" type="file" accept="image/png,image/jpeg,image/webp">
+        <button type="button" class="btn-link" id="logoDel"${pub.logo?"":" hidden"}>Retirer</button></div>
+      <span class="hint">PNG, JPG ou WebP, 5 Mo maximum. Il s'affiche à côté de vos annonces. Un logo carré rend mieux.</span></div>
     <div class="row2">
       <div class="fld"><label for="p-contact">Personne de contact</label><input id="p-contact" type="text" data-k="contact" value="${esc(pub.contact)}" autocomplete="name"></div>
       <div class="fld" id="f-pphone"><label for="p-phone">Téléphone *</label><input id="p-phone" type="tel" data-k="phone" value="${esc(pub.phone)}" inputmode="tel" autocomplete="tel" placeholder="+32 470 12 34 56"><span class="hint">13 chiffres maximum.</span></div>
@@ -456,10 +470,16 @@ function updatePreview(){const p=$("#pubPreview"); if(p) p.innerHTML=jobCard(pre
     const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
     const ch=$("#codeHint"); if(ch){ch.textContent=codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."; ch.style.color=codeOk()?"var(--sage)":""; ch.style.fontWeight=codeOk()?"700":"";}}}
-function resetPub(){Object.assign(pub,{step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",tasks:["","",""],profile:["",""],urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
+function resetPub(){Object.assign(pub,{logo:"",step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",tasks:["","",""],profile:["",""],urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
 function bindPublish(){
   const again=$("#pubAgain"); if(again){again.onclick=()=>{resetPub();render();window.scrollTo(0,0);};return;}
   const form=$("#pubForm"); updatePreview();
+  form.addEventListener("change",e=>{ if(e.target.id!=="p-logo") return; const f=e.target.files&&e.target.files[0]; if(!f) return;
+    setErr("f-logo","");
+    if(!/^image\/(png|jpeg|webp)$/.test(f.type)) return setErr("f-logo","Choisissez une image PNG, JPG ou WebP.");
+    if(f.size>5*1024*1024) return setErr("f-logo","Image trop lourde : 5 Mo maximum.");
+    resizeLogo(f).then(url=>{ pub.logo=url; refreshLogo(); updatePreview(); }).catch(()=>setErr("f-logo","Cette image n'a pas pu être lue. Essayez-en une autre.")); });
+  form.addEventListener("click",e=>{ if(e.target.id!=="logoDel") return; pub.logo=""; const i=$("#p-logo"); if(i) i.value=""; refreshLogo(); updatePreview(); });
   form.addEventListener("input",e=>{const el=e.target;
     if(el.type==="tel") limitPhone(el);
     if(el.dataset.k) pub[el.dataset.k]= el.type==="checkbox"?el.checked:el.value;
