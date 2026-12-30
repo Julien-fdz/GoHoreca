@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.6.0] - 2026-12-31
+
+### Modifié
+- Nouvelles couleurs, reprises de la maquette : rouge (#D62828), rouge foncé pour le grand bandeau d'accueil, noir et crème. Filigrane blanc sur le bandeau et le pied de page (devenu noir), filigrane rouge léger sur le fond. Mode sombre et app mobile adaptés. Le nom Horecrew et les polices ne changent pas.
+
 ## [0.5.6] - 2026-12-31
 
 ### Modifié

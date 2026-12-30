@@ -1,9 +1,11 @@
 /* Horecrew - feuille de style de la maquette */
 /* Layout: sticky top bar + content column (max 1120px); mobile = fixed bottom tab bar; desktop = full-width list */
 :root{
-  --bg:#FBF6EE; --surface:#FFFFFF; --surface-2:#F4ECDF; --line:#E6DACA;
-  --ink:#1D1A17; --ink-2:#5A5048; --muted:#7A6E63;
-  --accent:#C4431C; --accent-hover:#A93815; --accent-bright:#E4572E; --accent-soft:#FBE3D8; --on-accent:#FFFFFF; --accent-ink:#A93815; --accent-on-ink:#F0794F;
+  /* Couleurs (31/12/2026) : rouge, rouge foncé, noir et crème. */
+  --bg:#F4F1EA; --surface:#FFFFFF; --surface-2:#EEE8DE; --line:#E3DBCE;
+  --ink:#111111; --ink-2:#4D4741; --muted:#6E665E;
+  --accent:#D62828; --accent-hover:#B81F1F; --accent-bright:#D62828; --accent-soft:#FBDADA; --on-accent:#FFFFFF; --accent-ink:#A3271B; --accent-on-ink:#FF8A80;
+  --hero:#A3271B; --hero-ink:#FFFFFF; --hero-ink-2:#F3E3DF; --hero-em:#FFC2B8; --foot:#111111;
   --sage:#4F6B55; --sage-soft:#E3ECE2; --gold:#8A5A00; --gold-soft:#F8EBC9;
   --focus:#1D5FD1; --shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.06);
   --f-display:"Fraunces",Georgia,"Times New Roman",serif;
@@ -13,13 +15,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#171411; --surface:#211D19; --surface-2:#2A2520; --line:#3A332C;
   --ink:#F4EDE3; --ink-2:#CFC3B5; --muted:#A99C8E;
-  --accent:#F0794F; --accent-hover:#F59372; --accent-bright:#F0794F; --accent-soft:#3D241A; --on-accent:#1A1512; --accent-ink:#F0794F; --accent-on-ink:#A93815;
+  --accent:#FF6B5E; --accent-hover:#FF8A80; --accent-bright:#FF6B5E; --accent-soft:#3D1A17; --on-accent:#1A1111; --accent-ink:#FF8A80; --accent-on-ink:#A3271B; --hero:#6E1A12; --hero-ink:#FFFFFF; --hero-ink-2:#F3E3DF; --hero-em:#FFC2B8; --foot:#0B0B0B;
   --sage:#A3C2A8; --sage-soft:#22302A; --gold:#E9C46A; --gold-soft:#3A2F17;
   --focus:#8AB4FF; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#171411; --surface:#211D19; --surface-2:#2A2520; --line:#3A332C;
   --ink:#F4EDE3; --ink-2:#CFC3B5; --muted:#A99C8E;
-  --accent:#F0794F; --accent-hover:#F59372; --accent-bright:#F0794F; --accent-soft:#3D241A; --on-accent:#1A1512; --accent-ink:#F0794F; --accent-on-ink:#A93815;
+  --accent:#FF6B5E; --accent-hover:#FF8A80; --accent-bright:#FF6B5E; --accent-soft:#3D1A17; --on-accent:#1A1111; --accent-ink:#FF8A80; --accent-on-ink:#A3271B; --hero:#6E1A12; --hero-ink:#FFFFFF; --hero-ink-2:#F3E3DF; --hero-em:#FFC2B8; --foot:#0B0B0B;
   --sage:#A3C2A8; --sage-soft:#22302A; --gold:#E9C46A; --gold-soft:#3A2F17;
   --focus:#8AB4FF; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}
 
@@ -124,9 +126,9 @@ button,input,select,textarea{font:inherit;color:inherit}
  .b-x72{background:var(--gold-soft);color:var(--gold)}
 .b-boost{background:var(--gold-soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .job-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:.82rem;gap:8px}
-.apply-btn{display:block;text-align:center;margin-top:14px;background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:1.05rem;padding:14px 18px;border-radius:14px;box-shadow:0 4px 14px rgba(196,67,28,.3);transition:background-color .12s,transform .12s,box-shadow .12s;text-decoration:none}
-a.apply-btn:hover,a.apply-btn:focus-visible{background:var(--accent-hover,var(--accent));transform:translateY(-2px);box-shadow:0 8px 20px rgba(196,67,28,.4)}
-a.apply-btn:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 6px rgba(196,67,28,.35);filter:brightness(.9)}
+.apply-btn{display:block;text-align:center;margin-top:14px;background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:1.05rem;padding:14px 18px;border-radius:14px;box-shadow:0 4px 14px rgba(214,40,40,.3);transition:background-color .12s,transform .12s,box-shadow .12s;text-decoration:none}
+a.apply-btn:hover,a.apply-btn:focus-visible{background:var(--accent-hover,var(--accent));transform:translateY(-2px);box-shadow:0 8px 20px rgba(214,40,40,.4)}
+a.apply-btn:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 6px rgba(214,40,40,.35);filter:brightness(.9)}
 
 .job-title{color:inherit;text-decoration:none}
 .job-title:hover{text-decoration:underline}
@@ -315,10 +317,10 @@ legend .opt{font-weight:500;color:var(--muted);font-size:.85em}
 .inline-confirm{background:var(--sage-soft);color:var(--sage);border-radius:10px;padding:10px 12px;font-weight:700;font-size:.9rem}
 
 /* Footer */
-footer{border-top:1px solid var(--line);background:var(--surface);margin-top:20px}
-footer .wrap{padding-block:28px;display:grid;gap:16px;font-size:.9rem;color:var(--ink-2)}
+footer{border-top:0;background:url("../img/motif-blanc.svg") repeat var(--foot);background-size:168px;margin-top:20px}
+footer .wrap{padding-block:28px;display:grid;gap:16px;font-size:.9rem;color:#D8D2CA}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 18px}
-footer nav a{color:var(--ink-2);min-height:44px;display:inline-flex;align-items:center}
+footer nav a{color:#F4F1EA;min-height:44px;display:inline-flex;align-items:center}
 .made{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
 .flag-be{display:inline-flex;width:24px;height:16px;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
 .flag-be i{flex:1}
@@ -326,6 +328,8 @@ footer nav a{color:var(--ink-2);min-height:44px;display:inline-flex;align-items:
 .flag-be i:nth-child(2){background:#F5C400}
 .flag-be i:nth-child(3){background:#E0262B}
 .demo-note{font-size:.8rem;color:var(--muted)}
+footer .made{color:#FFFFFF}
+footer .demo-note{color:#B8B0A6}
 
 .toast{border:1px solid var(--line);position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 
@@ -356,7 +360,20 @@ footer nav a{color:var(--ink-2);min-height:44px;display:inline-flex;align-items:
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
 
 /* Page d'accueil : motif Horeca qui s'efface vers la droite + photo en fenêtre (ordinateur) */
-.hero{background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 20%,transparent) 0%,color-mix(in srgb,var(--surface) 55%,transparent) 45%,var(--surface) 78%),url("../img/motif-horeca.svg") repeat var(--surface);background-size:auto,168px}
+.hero{background:url("../img/motif-blanc.svg") repeat var(--hero);background-size:168px;border-bottom:0;color:var(--hero-ink);animation:drift 60s linear infinite}
+@keyframes drift{to{background-position:168px 168px}}
+.hero h1{color:var(--hero-ink)}
+.hero h1 em{color:var(--hero-em)}
+.hero .hero-sub{color:var(--hero-ink-2)}
+.hero .live{color:var(--hero-ink)}
+.hero .live i{background:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
+.hero .search{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+.hero .search .btn-primary{background:#111111;border-color:#111111;color:#FFFFFF}
+.hero .search input,.hero .search select{color:var(--ink)}
+.hero .chip{background:transparent;color:var(--hero-ink);border-color:rgba(255,255,255,.4)}
+.hero .chip[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.hero .chip.urgent-chip{background:#fff;color:var(--accent-ink);border-color:#fff}
+.hero .chip.urgent-chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .hero-visual{display:none}
 @media (min-width:1180px){
   .hero .wrap{grid-template-columns:minmax(0,1fr) 360px;column-gap:48px}
@@ -372,7 +389,7 @@ footer nav a{color:var(--ink-2);min-height:44px;display:inline-flex;align-items:
   .hero-card b{font-family:var(--f-display);font-size:1.1rem;font-weight:650}
   .hero-card span:not(.tag){font-size:.85rem;color:var(--ink-2)}
   .hero-card .hero-pay{font-weight:800;color:var(--ink)}
-  .hero-badge{position:absolute;right:-12px;top:24px;padding:9px 13px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:.85rem;box-shadow:0 8px 20px rgba(196,67,28,.3)}
+  .hero-badge{position:absolute;right:-12px;top:24px;padding:9px 13px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:.85rem;box-shadow:0 8px 20px rgba(214,40,40,.3)}
 }
 
 /* Effets (version 0.6.0) : logo, Publier, arrivée sur le site, badge Gold. */
@@ -387,7 +404,7 @@ body{background-image:url("../img/motif-horeca.svg");background-size:168px}
 @keyframes shine{0%,70%{left:-60%}100%{left:130%}}
 .hero-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hero-icons{display:inline-flex;gap:10px}
-.hero-icons svg{width:28px;height:28px;fill:none;stroke:var(--accent-bright);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero-icons svg{width:28px;height:28px;fill:none;stroke:var(--hero-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pop{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{from{opacity:0;transform:translateY(-24px) rotate(-25deg) scale(.4)}}
 .rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
@@ -398,4 +415,4 @@ body{background-image:url("../img/motif-horeca.svg");background-size:168px}
 .b-boost::after{content:"";position:absolute;top:-20%;left:-80%;width:50%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:goldshine 2.4s ease-in-out infinite}
 @keyframes goldshine{0%,55%{left:-80%}100%{left:140%}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 1px #C99A1E,0 0 4px rgba(245,201,74,.3)}50%{box-shadow:0 0 0 1px #C99A1E,0 0 12px rgba(245,201,74,.75)}}
-@media (prefers-reduced-motion:reduce){.logo-mark,.top-cta::after,.emp-banner .btn::after,.pop,.rise,.slide,.b-boost,.b-boost::after{animation:none}.top-cta:hover,.emp-banner .btn:hover,a.apply-btn:hover,a.apply-btn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.hero,.logo-mark,.top-cta::after,.emp-banner .btn::after,.pop,.rise,.slide,.b-boost,.b-boost::after{animation:none}.top-cta:hover,.emp-banner .btn:hover,a.apply-btn:hover,a.apply-btn:active{transform:none}}
