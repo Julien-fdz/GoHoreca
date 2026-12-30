@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.5] - 2026-12-30
+
+### Modifié
+- Page d'accueil : une photo différente à chaque visite, tirée au hasard parmi 6 photos Horeca (préparées dans Canva, optimisées en WebP de 800 px, environ 45 Ko chacune).
+
 ## [0.5.3] - 2026-12-30
 
 ### Ajouté
