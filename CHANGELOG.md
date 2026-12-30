@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.6] - 2026-12-31
+
+### Modifié
+- Cartes d'offres : grand emplacement pour le logo, badges sous le nom de l'établissement, salaire et ancienneté en haut à droite, grand bouton « Postuler » sur toute la largeur, « Voir le descriptif » centré en dessous. Version mobile adaptée.
+- Effets : le logo pulse doucement, reflet lumineux sur « Publier une offre », icônes Horeca qui apparaissent à l'arrivée (toque, verre, tasse, couverts), titre et photo qui entrent en douceur, badge Gold doré et brillant, bouton Postuler qui s'enfonce au clic. Désactivés si l'appareil demande moins d'animations.
+- Filigrane Horeca sur tout le fond de la page.
+
 ## [0.5.5] - 2026-12-30
 
 ### Modifié

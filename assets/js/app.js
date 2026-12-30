@@ -10,7 +10,7 @@ const I18N = {
     active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
     urgent_only:"Urgent",x72:"Extra 72 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
     results:"offres",result:"offre",latest:"Dernières offres",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
-    apply30:"Postuler en 30 s",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
+    apply30:"Postuler en 30 s",apply:"Postuler",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
     emp_t:"Vous cherchez du personnel ?",emp_p:"Votre annonce en ligne en 3 minutes, vue par des milliers de pros de l'Horeca.",
     f_legal:"Mentions légales",f_gdpr:"Vie privée (RGPD)",f_contact:"Contact",
     send:"Envoyer ma candidature",firstname:"Prénom",phone:"Téléphone",email:"Email (facultatif)",exp:"Expérience dans ce métier",
@@ -24,7 +24,7 @@ const I18N = {
     active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
     urgent_only:"Dringend",x72:"Extra 72 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
     results:"vacatures",result:"vacature",latest:"Nieuwste vacatures",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
-    apply30:"Solliciteer in 30 s",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
+    apply30:"Solliciteer in 30 s",apply:"Solliciteren",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
     emp_t:"Op zoek naar personeel?",emp_p:"Je vacature online in 3 minuten, gezien door duizenden horecaprofessionals.",
     f_legal:"Juridische info",f_gdpr:"Privacy (GDPR)",f_contact:"Contact",
     send:"Sollicitatie versturen",firstname:"Voornaam",phone:"Telefoon",email:"E-mail (optioneel)",exp:"Ervaring in dit beroep",
@@ -150,15 +150,16 @@ function matches(j){
    preview = aperçu du formulaire : descriptif ouvert, sans liens. */
 const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function jobCard(j,preview){
-  const apply = preview ? `<span class="apply-btn">${t("apply30")} →</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply30")} →</a>`;
+  const apply = preview ? `<span class="apply-btn">${t("apply")}</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply")}</a>`;
   return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">
     <div class="job-top">${avatar(j)}
-      <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div>
-      <div class="pay">${esc(j.pay)}<small>${esc(j.unit.split(" ").slice(0,3).join(" "))}</small></div></div>
-    <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div>
+      <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p>
+        <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div></div>
+      <div class="pay">${esc(j.pay)}<small>${esc(j.unit.split(" ").slice(0,3).join(" "))}</small><small class="ago">${ago(j.at)}</small></div></div>
+    ${apply}
     <details class="job-more"${preview?" open":""}><summary><span class="when-closed">Voir le descriptif</span><span class="when-open">Masquer le descriptif</span>${CHEVRON}</summary>
       <div class="job-desc prose">${descHtml(j.desc||"",j.tasks,j.profile)}${preview?"":`<p class="job-desc-foot"><a href="#offre-${j.id}">Voir l'annonce complète</a></p>`}</div></details>
-    <div class="job-foot"><span>${ago(j.at)}</span>${apply}</div></article></li>`;
+    </article></li>`;
 }
 function locOptions(sel){
   const cities=Object.keys(PROV).sort((a,b)=>a.localeCompare(b,"fr"));
@@ -170,10 +171,12 @@ function locOptions(sel){
 const HERO_PHOTOS = ["duo","service","equipe","serveuse","serveur","ecole"].map(n=>`assets/img/accueil-${n}.webp`);
 const HERO_PHOTO = HERO_PHOTOS[Math.floor(Math.random()*HERO_PHOTOS.length)];
 const HERO_ILLU = '<svg class="hero-illu" viewBox="0 0 460 470" aria-hidden="true"><circle cx="250" cy="250" r="200" fill="var(--surface-2)"/><g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 120c-10-18 10-30 0-48" opacity=".55"/><path d="M200 108c-10-18 10-30 0-48" opacity=".55"/><path d="M250 120c-10-18 10-30 0-48" opacity=".55"/><ellipse cx="200" cy="318" rx="150" ry="26" fill="var(--surface)"/><path d="M80 300a120 120 0 0 1 240 0z" fill="var(--accent-soft)"/><path d="M70 300h260"/><path d="M200 180v-14"/><circle cx="200" cy="160" r="8" fill="var(--surface)"/><path d="M118 262a86 86 0 0 1 36-52" opacity=".6"/><path d="M350 170h44l-5 46a17 17 0 0 1-34 0z" fill="var(--surface)"/><path d="M372 233v70"/><path d="M350 304h44"/></g><g fill="var(--sage)"><ellipse cx="96" cy="350" rx="16" ry="7" transform="rotate(-24 96 350)"/><ellipse cx="300" cy="358" rx="14" ry="6" transform="rotate(18 300 358)"/></g></svg>';
+/* Petites icônes Horeca qui apparaissent à l'arrivée : toque, verre, tasse, couverts. */
+const HERO_ICONS = ['<path d="M6 13.9A4 4 0 0 1 7.5 6.2a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V20H6z"/><path d="M6 17h12"/>','<path d="M8 3h8l-1 6a3 3 0 0 1-6 0z"/><path d="M12 12v8"/><path d="M8 21h8"/>','<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3"/><path d="M12 3v3"/>','<path d="M7 3v7"/><path d="M5 3v4a2 2 0 0 0 4 0V3"/><path d="M7 10v11"/><path d="M17 3c-2 2-2 6 0 8v10"/>'];
 function heroVisual(live,urgentCount){
   const latest=[...live].sort((a,b)=>b.at-a.at)[0];
   return `<div class="hero-visual">
-    <div class="hero-photo">${HERO_PHOTO?`<img src="${HERO_PHOTO}" alt="" width="800" height="800">`:HERO_ILLU}</div>
+    <div class="hero-photo slide">${HERO_PHOTO?`<img src="${HERO_PHOTO}" alt="" width="800" height="800">`:HERO_ILLU}</div>
     ${latest?`<a class="hero-card" href="#offre-${latest.id}"><span class="tag b-new">Nouveau · ${esc(ago(latest.at).toLowerCase())}</span><b>${esc(latest.title)}</b><span>${esc(latest.company)} · ${esc(latest.city)}</span><span class="hero-pay">${esc(latest.pay)}</span></a>`:""}
     ${urgentCount?`<span class="hero-badge">${urgentCount} offre${urgentCount>1?"s":""} urgente${urgentCount>1?"s":""}</span>`:""}
   </div>`;
@@ -181,11 +184,11 @@ function heroVisual(live,urgentCount){
 function viewHome(){
   const live=liveJobs(), urgentCount=live.filter(j=>j.urgent).length;
   return `<section class="hero"><div class="wrap">
-    <span class="live" aria-live="polite"><i aria-hidden="true"></i><span id="activeCount">${live.length}</span>&nbsp;${t("active")}</span>
-    <h1>${t("hero_a")} <em>${t("hero_b")}</em></h1>
-    <p class="hero-sub">${t("hero_sub")}</p>
+    <div class="hero-top"><span class="hero-icons" aria-hidden="true">${HERO_ICONS.map((d,i)=>`<svg class="pop" style="animation-delay:${.1+i*.15}s" viewBox="0 0 24 24">${d}</svg>`).join("")}</span><span class="live rise" style="animation-delay:.7s" aria-live="polite"><i aria-hidden="true"></i><span id="activeCount">${live.length}</span>&nbsp;${t("active")}</span></div>
+    <h1 class="rise" style="animation-delay:.15s">${t("hero_a")} <em>${t("hero_b")}</em></h1>
+    <p class="hero-sub rise" style="animation-delay:.3s">${t("hero_sub")}</p>
     ${heroVisual(live,urgentCount)}
-    <form class="search" role="search" id="searchForm">
+    <form class="search rise" style="animation-delay:.45s" role="search" id="searchForm">
       <div class="field-ico">${ICON.search}<label class="sr" for="q">Métier</label><input id="q" type="search" placeholder="${t("search_ph")}" value="${esc(F.q)}" autocomplete="off"></div>
       <div class="field-ico">${ICON.pin}<label class="sr" for="loc">Ville ou province</label><select id="loc">${locOptions(F.loc)}</select></div>
       <button class="btn btn-primary" type="submit">${t("search")}</button>
