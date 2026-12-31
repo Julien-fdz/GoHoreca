@@ -4,7 +4,7 @@ const WA_NUMBER = "32470123456"; // démo
 
 /* ---------- i18n ---------- */
 const I18N = {
-  fr:{nav_app:"App mobile",app_t:"Les offres dans votre poche",app_p:"Installez l'app Horecrew : les nouveaux emplois et les extras du soir, en un coup d'œil.",app_cta:"Ouvrir l'app",nav_jobs:"Offres",nav_post:"Publier",nav_mine:"Mes annonces",nav_pricing:"Tarifs",cta_post:"Publier une offre",
+  fr:{nav_app:"App mobile",app_t:"Les offres dans votre poche",app_p:"Installez l'app Go!Horeca : les nouveaux emplois et les extras du soir, en un coup d'œil.",app_cta:"Ouvrir l'app",nav_jobs:"Offres",nav_post:"Publier",nav_mine:"Mes annonces",nav_pricing:"Tarifs",cta_post:"Publier une offre",
     slogan:"Le job Horeca, en 30 secondes.",hero_a:"Quelle tenue vous va",hero_b:"?",
     hero_sub:"Ton job Horeca en 30 secondes. Go!",
     active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
@@ -18,7 +18,7 @@ const I18N = {
     step1:"Poste & contrat",step2:"Établissement",step3:"Formule & paiement",preview:"Aperçu en direct",
     my_title:"Mes annonces",candidates:"candidatures",call:"Appeler",whatsapp:"WhatsApp",ask_itw:"Activer la Shortlist",
     pricing_t:"Des prix simples. Sans engagement.",faq:"Questions fréquentes",choose:"Choisir"},
-  nl:{nav_app:"Mobiele app",app_t:"De vacatures op zak",app_p:"Installeer de Horecrew-app: nieuwe jobs en extra's van vanavond, in één oogopslag.",app_cta:"App openen",nav_jobs:"Vacatures",nav_post:"Plaatsen",nav_mine:"Mijn advertenties",nav_pricing:"Tarieven",cta_post:"Vacature plaatsen",
+  nl:{nav_app:"Mobiele app",app_t:"De vacatures op zak",app_p:"Installeer de Go!Horeca-app: nieuwe jobs en extra's van vanavond, in één oogopslag.",app_cta:"App openen",nav_jobs:"Vacatures",nav_post:"Plaatsen",nav_mine:"Mijn advertenties",nav_pricing:"Tarieven",cta_post:"Vacature plaatsen",
     slogan:"De horecajob, in 30 seconden.",hero_a:"Welke outfit past bij jou",hero_b:"?",
     hero_sub:"Jouw horecajob in 30 seconden. Go!",
     active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
@@ -296,6 +296,7 @@ function viewApply(j){
       <fieldset class="fld"><legend>${t("langs")}</legend>${seg("langs",["FR","NL","EN"],"checkbox",d.langs)}</fieldset>
       <div class="fld" id="f-cv"><label for="a-cv">${t("cv")}</label><div class="file"><input id="a-cv" type="file" accept=".pdf,.doc,.docx,image/*"></div><span class="hint">PDF, Word ou photo de votre CV. 5 Mo max.</span></div>
       <div class="fld" id="f-gdpr"><label class="check"><input type="checkbox" id="a-gdpr"${d.gdpr?" checked":""}> <span>J'accepte que ${BRAND} transmette ma candidature à cet employeur et conserve mes données 6 mois (RGPD). *</span></label></div>
+      <div class="fld" id="f-send"></div>
       <button class="btn btn-primary btn-block" type="submit">${t("send")}</button>
       ${waOk(j)?`<div class="or">ou</div>
       <a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>`:""}
@@ -321,7 +322,7 @@ function bindApply(j){
     setErr("f-commune",commune.length>=2?"":"Indiquez votre commune ou code postal.");
     setErr("f-gdpr",gdpr?"":"Cochez la case pour que l'employeur puisse recevoir votre candidature.");
     if(!name||!gdpr||!phoneOk(phone)||!emailOk(email)||!cvOk||!statut||commune.length<2){ const first=document.querySelector(".fld.err input"); if(first) first.focus(); return; }
-    delete drafts[j.id];
+    const done=()=>{delete drafts[j.id];
     applications.push({jobId:j.id,name,phone,email,statut,commune,exp:fd.get("exp"),avail:fd.get("avail"),langs:fd.getAll("langs"),cv:cv?cv.name:"",at:Date.now(),fresh:true});
     $("#app").innerHTML=`<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="apply-done">
       <span class="ok">${ICON.check}</span><h1>Candidature envoyée</h1>
@@ -329,13 +330,24 @@ function bindApply(j){
       <div class="actions" id="doneActions" style="pointer-events:none"><a class="btn btn-primary" href="#offres">Voir d'autres offres</a><a class="btn btn-ghost" href="#employeur">Vue employeur (démo)</a></div></div></div>`;
     window.scrollTo(0,0);
     setTimeout(()=>{const da=$("#doneActions"); if(da) da.style.pointerEvents="";},600); /* évite qu'un double-tap sur Envoyer ouvre un lien de l'écran de confirmation */
+    };
+    if(!j.db) return done(); /* offres de démonstration : rien n'est envoyé */
+    const btn=e.target.querySelector('button[type="submit"]'), label=btn?btn.textContent:"";
+    if(btn){btn.disabled=true;btn.textContent="Envoi en cours…";}
+    setErr("f-send","");
+    HC_DB.postuler({offre_id:j.id,prenom:name,telephone:phone,email:email||null,statut,commune,experience:fd.get("exp")||null,disponibilite:fd.get("avail")||null,langues:fd.getAll("langs")},cv)
+      .then(done)
+      .catch(err=>{ if(btn){btn.disabled=false;btn.textContent=label;}
+        const full=err&&err.detail&&/maximum/.test(err.detail);
+        setErr("f-send",full?"Cette offre a reçu le nombre maximum de candidatures.":"L'envoi n'a pas abouti. Vérifiez votre connexion puis réessayez.");
+        const f=$("#f-send"); if(f) f.scrollIntoView({block:"center"}); });
   });
 }
 
 /* ---------- Publish ---------- */
 const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:49,desc:"Pour un shift ce soir ou ce week-end. Badge Urgent, l'annonce expire automatiquement après 72 h."},
-  essentiel:{name:"Annonce Silver",price:89,desc:"14 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Horecrew."},
-  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge et contour dorés, candidatures illimitées, garantie Horecrew."}};
+  essentiel:{name:"Annonce Silver",price:89,desc:"14 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Go!Horeca."},
+  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge et contour dorés, candidatures illimitées, garantie Go!Horeca."}};
 const SILVER_MAX = 20;
 /* WhatsApp réservé à l'Annonce Bronze (urgence). */
 const waOk = j => j.plan==="extra";
@@ -652,8 +664,8 @@ function setJobLd(j){const old=document.getElementById("jobLd"); if(old) old.rem
 function route(){
   const h=(location.hash||"#offres").slice(1);
   let m;
-  if((m=h.match(/^offre-(\d+)$/))){const j=jobs.find(j=>j.id==m[1]);return {nav:"offres",html:viewDetail(j),bind:()=>setJobLd(j)};}
-  if((m=h.match(/^postuler-(\d+)$/))){const j=jobs.find(j=>j.id==m[1]);return {nav:"offres",html:viewApply(j),bind:()=>bindApply(j)};}
+  if((m=h.match(/^offre-([\w-]+)$/))){const j=jobs.find(j=>j.id==m[1]);return {nav:"offres",html:viewDetail(j),bind:()=>setJobLd(j)};}
+  if((m=h.match(/^postuler-([\w-]+)$/))){const j=jobs.find(j=>j.id==m[1]);return {nav:"offres",html:viewApply(j),bind:()=>bindApply(j)};}
   if((m=h.match(/^candidats-(\d+)$/))){const j=jobs.find(j=>j.id==m[1]);return {nav:"employeur",html:viewCandidates(j),bind:()=>bindCandidates(j)};}
   if(h==="publier") return {nav:"publier",html:viewPublish(),bind:bindPublish};
   if(h==="tarifs") return {nav:"tarifs",html:viewPricing(),bind:bindPricing};
@@ -681,3 +693,15 @@ function applyStatic(){
 window.addEventListener("hashchange",()=>{$("#toast").hidden=true; if(pub.done && location.hash!=="#publier") resetPub(); render(); if(location.hash!==lastHash){window.scrollTo(0,0);} lastHash=location.hash; const m=$("#app"); if(m) m.focus({preventScroll:true});});
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{LANG=b.dataset.lang;try{localStorage.setItem("horecrew_lang",LANG);}catch(e){} render();}));
 render();
+/* Offres réelles enregistrées dans Supabase : ajoutées aux offres de démonstration. */
+const DB_PLAN={bronze:"extra",silver:"essentiel",gold:"boost"};
+function fromDb(r){const f=DB_PLAN[r.formule]?r.formule:"silver", e=r.etablissements||{};
+  return {id:r.id,db:true,plan:DB_PLAN[f],extra72:f==="bronze",boost:f==="gold",title:r.titre,cat:r.categorie,company:e.nom||"",logo:e.logo_url||"",city:r.ville,
+    contract:r.contrat,schedule:r.horaire||"",pay:r.salaire||"",unit:r.unite||"",at:Date.parse(r.publiee_le)||Date.now(),urgent:r.urgence||"",
+    tips:!!r.pourboires,housing:!!r.logement,perk:(r.avantages||[])[0]||"",desc:r.description||"",tasks:r.missions||[],profile:r.profil||[]};}
+if(window.HC_DB) HC_DB.offres().then(rows=>{ if(!rows.length) return;
+  const known=new Set(jobs.map(j=>String(j.id)));
+  rows.map(fromDb).filter(j=>!known.has(j.id)).forEach(j=>jobs.push(j));
+  const m=location.hash.match(/^#(?:offre|postuler)-([\w-]+)$/), waiting=m&&HC_DB.estUuid(m[1]);
+  if(location.hash!=="#publier" && (waiting || !/^#postuler-/.test(location.hash))) render();
+}).catch(()=>{ /* base injoignable : le site garde les offres de démonstration */ });

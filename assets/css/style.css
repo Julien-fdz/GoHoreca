@@ -485,7 +485,7 @@ body.home .topnav a[aria-current="page"]{background:#FFFFFF;color:#111111;text-s
 .mascot[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(224,30,38,.35)}
 @media (max-width:719px){
   .hero{min-height:620px}
-  .hero .wrap.hero-inner{padding-block:96px 24px}
+  .hero .wrap.hero-inner{padding-block:260px 24px}
   .mascots{flex:1 1 100%;margin-left:0;max-width:340px}
   .mascot:nth-child(1) img{height:64px}.mascot:nth-child(2) img{height:46px;margin-top:18px}.mascot:nth-child(3) img{height:54px;margin-top:10px}
 }

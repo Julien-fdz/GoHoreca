@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.8.0] - 2026-12-31
+
+### Modifié
+- Nouvelle identité **Go!Horeca** : logo (le « o » coiffé d'une toque), police Outfit, couleurs blanc, gris perle, noir et rouge #E01E26.
+- Accueil : carrousel des 6 photos en plein écran, en fondu, avec le menu posé sur le haut de l'image. Titre « Quelle tenue vous va ? ».
+- Les 3 mascottes (Cuisine, Salle, Service) servent de filtres par métier. Les filtres de contrat passent sous le titre « La carte du jour ».
+- Bandeau employeur rouge, encart de l'app avec la nouvelle icône, pied de page noir avec le logo blanc.
+
+### Ajouté
+- Base de données Supabase (UE, Francfort) : tables des établissements, des offres et des candidatures, espace privé pour les CV, règles de sécurité testées (`supabase/migrations/`).
+- Le site et l'app affichent aussi les offres réelles de la base, en plus des offres de démonstration. Si la base est injoignable, les offres de démonstration restent affichées.
+- Une candidature à une offre réelle est enregistrée dans la base, avec le CV dans l'espace privé.
+
 ## [0.5.7] - 2026-12-31
 
 ### Modifié
