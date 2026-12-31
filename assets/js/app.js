@@ -175,6 +175,8 @@ function locOptions(sel){
 const HERO_PHOTOS = ["duo","service","equipe","serveuse","serveur","ecole"].map(n=>`assets/img/accueil-${n}.webp`);
 /* Une photo tirée au hasard à chaque chargement de la page : elle ne change qu'en actualisant. */
 const HERO_PHOTO = HERO_PHOTOS[Math.floor(Math.random()*HERO_PHOTOS.length)];
+/* Portraits rapprochés (une seule personne) : cadrés tout en haut pour garder la tête entière. */
+const HERO_FIT = /accueil-(serveuse|serveur)\.webp$/.test(HERO_PHOTO);
 const HERO_ILLU = '<svg class="hero-illu" viewBox="0 0 460 470" aria-hidden="true"><circle cx="250" cy="250" r="200" fill="var(--surface-2)"/><g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 120c-10-18 10-30 0-48" opacity=".55"/><path d="M200 108c-10-18 10-30 0-48" opacity=".55"/><path d="M250 120c-10-18 10-30 0-48" opacity=".55"/><ellipse cx="200" cy="318" rx="150" ry="26" fill="var(--surface)"/><path d="M80 300a120 120 0 0 1 240 0z" fill="var(--accent-soft)"/><path d="M70 300h260"/><path d="M200 180v-14"/><circle cx="200" cy="160" r="8" fill="var(--surface)"/><path d="M118 262a86 86 0 0 1 36-52" opacity=".6"/><path d="M350 170h44l-5 46a17 17 0 0 1-34 0z" fill="var(--surface)"/><path d="M372 233v70"/><path d="M350 304h44"/></g><g fill="var(--sage)"><ellipse cx="96" cy="350" rx="16" ry="7" transform="rotate(-24 96 350)"/><ellipse cx="300" cy="358" rx="14" ry="6" transform="rotate(18 300 358)"/></g></svg>';
 /* Petites icônes Horeca qui apparaissent à l'arrivée : toque, verre, tasse, couverts. */
 const HERO_ICONS = ['<path d="M6 13.9A4 4 0 0 1 7.5 6.2a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V20H6z"/><path d="M6 17h12"/>','<path d="M8 3h8l-1 6a3 3 0 0 1-6 0z"/><path d="M12 12v8"/><path d="M8 21h8"/>','<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3"/><path d="M12 3v3"/>','<path d="M7 3v7"/><path d="M5 3v4a2 2 0 0 0 4 0V3"/><path d="M7 10v11"/><path d="M17 3c-2 2-2 6 0 8v10"/>'];
@@ -189,7 +191,7 @@ function heroVisual(live,urgentCount){
 function viewHome(){
   const live=liveJobs(), urgentCount=live.filter(j=>j.urgent).length;
   return `<section class="hero">
-    <div class="hero-slides" aria-hidden="true"><img src="${HERO_PHOTO}" alt="" width="1264" height="1264" fetchpriority="high"></div>
+    <div class="hero-slides${HERO_FIT?" fit":""}" aria-hidden="true"><img class="hero-main" src="${HERO_PHOTO}" alt="" width="1264" height="1264" fetchpriority="high"></div>
     <div class="wrap hero-inner">
       <div class="hero-text">
         <span class="live rise" aria-live="polite"><i aria-hidden="true"></i><span id="activeCount">${live.length}</span>&nbsp;${t("active")}</span>
