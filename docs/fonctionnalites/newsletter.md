@@ -5,7 +5,7 @@
 ## Objectif
 Permettre aux visiteurs de s'inscrire à une newsletter, avec deux listes séparées :
 - **Candidats** (« Je cherche un job ») : les nouvelles offres Horeca, une fois par semaine.
-- **Employeurs** (« Je recrute ») : conseils de recrutement et nouveautés Horecrew, une fois par mois.
+- **Employeurs** (« Je recrute ») : conseils de recrutement et nouveautés Go!Horeca, une fois par mois.
 
 Outil : **Brevo** (déjà choisi pour les e-mails). Plan gratuit : 300 e-mails par jour, 100 000 contacts.
 
