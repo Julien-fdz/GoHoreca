@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.7.0] - à venir
+
+### Ajouté
+- Base de données Supabase (UE, Francfort) : tables des établissements, des offres et des candidatures, espace privé pour les CV, règles de sécurité testées (`supabase/migrations/`).
+- Le site et l'app affichent aussi les offres réelles de la base, en plus des offres de démonstration. Si la base est injoignable, les offres de démonstration restent affichées.
+- Une candidature à une offre réelle est enregistrée dans la base, avec le CV dans l'espace privé.
+
 ## [0.5.6] - 2026-12-31
 
 ### Modifié

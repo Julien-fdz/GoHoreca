@@ -56,12 +56,14 @@
   function isGoldTop(o) { return formule(o) === "gold" && Date.now() - o.at < GOLD_TOP_H * H; }
 
   function payText(o) {
-    return o.salaire + ({ h: "/h", mois: "/mois", prestation: " / prestation" }[o.unite] || "");
+    var u = { h: "/h", mois: "/mois", prestation: " / prestation" }[o.unite];
+    return (o.salaire || "Salaire à discuter") + (u || (o.unite && o.salaire ? " " + o.unite : ""));
   }
 
   function waLink(o) {
     var msg = "Bonjour, je suis intéressé·e par l'offre « " + o.titre + " » chez " + o.etablissement + " (" + o.ville + "), vue sur Horecrew.";
-    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+    var num = String(o.whatsapp || WA_NUMBER).replace(/[^0-9]/g, "");
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
   }
 
   function dateFr(ts) {
@@ -180,12 +182,32 @@
     if (b) share(b.getAttribute("data-share"), b);
   });
 
+  /* Offres réelles de la base Supabase, au même format que data/offres.json. */
+  var URGENCES = { soir: "En soirée", semaine: "En semaine", weekend: "Les week-ends", saison: "Saisonnier", depannage: "Dépannage", asap: "Dès que possible" };
+  var HORAIRES = { coupe: "Coupé", continu: "Continu", soir: "Soir", weekend: "Week-end" };
+  function fromDb(r) {
+    var e = r.etablissements || {};
+    return {
+      id: r.id, titre: r.titre, etablissement: e.nom || "", ville: r.ville, contrat: r.contrat,
+      horaire: HORAIRES[r.horaire] || r.horaire || "", salaire: r.salaire || "", unite: r.unite || "",
+      urgence: r.urgence ? (URGENCES[r.urgence] || r.urgence) : "", debut: r.debut || "",
+      description: r.description || "", missions: r.missions || [], profil: r.profil || [], avantages: r.avantages || [],
+      formule: r.formule, whatsapp: r.whatsapp || "", publiee_le: r.publiee_le
+    };
+  }
+  function dbOffres() {
+    if (!window.HC_DB) return Promise.resolve([]);
+    return window.HC_DB.offres().then(function (rows) { return rows.map(fromDb); }, function () { return []; });
+  }
+
   function load() {
-    return fetch(DATA_URL, { cache: "no-cache" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (data) {
+    var demo = fetch(DATA_URL, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    return Promise.all([demo, dbOffres()])
+      .then(function (res) {
+        var data = res[0];
         var now = Date.now();
-        offres = (data.offres || []).map(function (o) {
+        offres = res[1].concat(data.offres || []).map(function (o) {
           var copy = Object.assign({}, o);
           copy.at = o.publiee_le ? Date.parse(o.publiee_le) : now - (o.age_h || 0) * H;
           return copy;

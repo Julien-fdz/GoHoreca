@@ -1,7 +1,7 @@
 /* Horecrew mobile - service worker : l'app s'ouvre même sans réseau.
    Coquille de l'app en cache ; offres : réseau d'abord, cache en secours. */
-var VERSION = "horecrew-app-v4";
-var SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "../assets/img/favicon.svg"];
+var VERSION = "horecrew-app-v6";
+var SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "../assets/img/favicon.svg", "../assets/js/base.js"];
 var DATA = "../data/offres.json";
 
 self.addEventListener("install", function (e) {

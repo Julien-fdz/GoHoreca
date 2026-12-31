@@ -7,12 +7,13 @@ Les offres, les candidatures et les CV sont enregistrés pour de vrai. Le site e
 
 ## Tâches
 - [x] Toi : créer un compte Supabase et un projet, région **Frankfurt (eu-central-1)**
-- [ ] Toi : me donner l'adresse du projet (Project URL) et la clé publique `publishable` ou `anon` (jamais la clé `service_role` ni le mot de passe)
+- [x] Toi : me donner l'adresse du projet (Project URL) et la clé publique `publishable` ou `anon` (jamais la clé `service_role` ni le mot de passe)
 - [x] Claude : écrire le schéma SQL (tables `offres`, `etablissements`, `candidatures`, stockage privé `cv`) et les règles de sécurité (RLS), testé : `supabase/migrations/20261231000000_schema_initial.sql`
-- [ ] Toi : coller le script SQL dans l'éditeur SQL de Supabase (mode d'emploi ci-dessous)
-- [ ] Claude : brancher l'app (`app/`) sur Supabase à la place de `data/offres.json`
-- [ ] Claude : brancher le formulaire de candidature du site (avec envoi du CV dans le stockage privé)
-- [ ] Tester sur téléphone : une candidature envoyée doit apparaître dans Supabase
+- [x] Toi : coller le script SQL dans l'éditeur SQL de Supabase (mode d'emploi ci-dessous)
+- [ ] Toi : coller le 2e script `supabase/migrations/20261231010000_candidatures_formulaire.sql` (même méthode)
+- [x] Claude : brancher l'app (`app/`) sur Supabase, en plus de `data/offres.json` tant qu'il n'y a pas d'offres réelles
+- [x] Claude : brancher le formulaire de candidature du site (avec envoi du CV dans le stockage privé), testé avec une base simulée
+- [ ] Toi : créer une offre de test (script fourni par Claude) puis tester sur téléphone : une candidature envoyée doit apparaître dans Supabase
 
 ## Terminé quand
 Une candidature envoyée depuis le site est visible dans Supabase, et l'app affiche les offres de la base.
