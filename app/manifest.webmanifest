@@ -1,6 +1,6 @@
 {
-  "name": "Horecrew · Offres Horeca",
-  "short_name": "Horecrew",
+  "name": "Go!Horeca · Offres Horeca",
+  "short_name": "Go!Horeca",
   "description": "Les dernières offres Horeca en Belgique : CDI, CDD, extras et urgences.",
   "lang": "fr-BE",
   "id": "./",
@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FBF6EE",
-  "theme_color": "#C4431C",
+  "theme_color": "#E01E26",
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
