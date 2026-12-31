@@ -6,7 +6,7 @@
 -- L'offre reste en ligne 3 jours, puis disparaît toute seule.
 -- =====================================================================
 with employeur as (
-  select id from auth.users where email = 'TON_EMAIL'
+  select id from auth.users where lower(email) = lower('TON_EMAIL')
 ), etab as (
   insert into public.etablissements (owner_id, nom, ville)
   select id, 'Établissement de test', 'Bruxelles' from employeur
@@ -24,4 +24,4 @@ from etab;
 -- Vérification : doit afficher 1 ligne. Si 0 ligne, l'adresse TON_EMAIL ne correspond à aucun utilisateur.
 select o.titre, e.nom, o.expire_le
 from public.offres o join public.etablissements e on e.id = o.etablissement_id
-where e.owner_id = (select id from auth.users where email = 'TON_EMAIL');
+where e.owner_id = (select id from auth.users where lower(email) = lower('TON_EMAIL'));
