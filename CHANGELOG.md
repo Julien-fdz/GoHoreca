@@ -5,7 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [0.9.2] - 2026-12-31
 
 ### Modifié
-- Photos de la serveuse et du serveur (portraits rapprochés) : sur grand écran, la photo entière est montrée à droite, sur un fond flou tiré du restaurant, au lieu d'être agrandie et coupée.
+- Photos de la serveuse et du serveur (portraits rapprochés) : image descendue pour que la tête ne soit plus coupée en haut.
 
 ## [0.9.1] - 2026-12-31
 
