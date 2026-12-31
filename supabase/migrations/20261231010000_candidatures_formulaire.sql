@@ -1,5 +1,5 @@
 -- =====================================================================
--- Horecrew : 2e script, à coller après le premier (SQL Editor › New query › Run).
+-- Go!Horeca : 2e script, à coller après le premier (SQL Editor › New query › Run).
 -- Aligne la table des candidatures et les catégories sur les formulaires du site :
 --   * le candidat donne son prénom et son téléphone ; l'e-mail est facultatif ;
 --   * on garde aussi son statut, sa commune, son expérience, ses disponibilités

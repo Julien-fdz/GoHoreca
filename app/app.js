@@ -1,4 +1,4 @@
-/* Horecrew mobile - fil d'offres en deux onglets.
+/* Go!Horeca mobile - fil d'offres en deux onglets.
    Emplois = CDI / CDD. Extras & urgences = Extra, Flexi-job, Étudiant.
    Offres triées de la plus récente à la plus ancienne, sauf les annonces Gold
    de moins de 7 jours, affichées « À la une » en haut. Aucune recherche.
@@ -12,7 +12,7 @@
   var WA_NUMBER = "32470123456"; // numéro de démonstration
   var H = 3600 * 1000;
   var STABLE = ["CDI", "CDD"];
-  var TAB_KEY = "horecrew_onglet";
+  var TAB_KEY = "gohoreca_onglet";
   var DUREE_H = { bronze: 72, silver: 14 * 24, gold: 30 * 24 };
   var GOLD_TOP_H = 7 * 24;
 
@@ -24,7 +24,7 @@
   function initialTab() {
     var h = location.hash.replace("#", "");
     if (h === "extras" || h === "emplois") return h;
-    try { var saved = localStorage.getItem(TAB_KEY); if (saved === "extras") return saved; } catch (e) { /* stockage indisponible */ }
+    try { var saved = localStorage.getItem(TAB_KEY) || localStorage.getItem("horecrew_onglet"); if (saved === "extras") return saved; } catch (e) { /* stockage indisponible */ }
     return "emplois";
   }
 

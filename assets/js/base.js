@@ -1,4 +1,4 @@
-/* Horecrew : connexion à la base Supabase (partagée par le site et l'app).
+/* Go!Horeca : connexion à la base Supabase (partagée par le site et l'app).
    L'adresse du projet et la clé « publishable » sont publiques par nature :
    la sécurité vient des règles (RLS) de la base, pas du secret de cette clé.
    Ne jamais mettre ici la clé service_role ni un mot de passe. */

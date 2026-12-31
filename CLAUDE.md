@@ -6,7 +6,7 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 
 **Go!Horeca** (anciennement Horecrew) : site d'emploi 100 % Horeca pour la Belgique francophone (Bruxelles, Wallonie). Slogan : « Le job Horeca, en 30 secondes. »
 - Propriétaire : Julien-fdz (anciennement luffy-AI-21) (débutant sur GitHub : toujours expliquer simplement, en français).
-- Statut : prototype en ligne (v0.8.0, identité Go!Horeca, base Supabase branchée), offres fictives, `noindex`.
+- Statut : prototype en ligne (v0.8.1, identité Go!Horeca, base Supabase branchée), offres fictives, `noindex`.
 - Site : https://julien-fdz.github.io/HoreCrew/ · App : https://julien-fdz.github.io/HoreCrew/app/ · Suivi : https://julien-fdz.github.io/HoreCrew/suivi/
 - La page de suivi lit les fiches `docs/fonctionnalites/*.md` des branches : garder leurs cases à cocher à jour (les lignes « - [ ] Toi : … » deviennent la liste « À faire de ton côté »).
 
@@ -18,7 +18,7 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 | 2026-12-22 | App mobile : variante **A1**, deux onglets (Emplois CDI/CDD · Extras & urgences = Extra, Flexi-job, Étudiant), sans recherche, ordre chronologique. |
 | 2026-12-22 | Flexi-jobs et jobs étudiants classés avec les extras. Un CDI urgent reste dans les emplois, avec un badge Urgent. |
 | 2026-12-24 | Méthode Git : une branche par fonctionnalité, Pull Request vers `main`, versions taguées (voir `docs/methode-de-travail.md`). |
-| 2026-12-24 | Compte GitHub renommé `luffy-AI-21` → `Julien-fdz`. Projet : à terme dans une organisation au nom de la future société ; l'adresse définitive sera horecrew.be. |
+| 2026-12-24 | Compte GitHub renommé `luffy-AI-21` → `Julien-fdz`. Projet : à terme dans une organisation au nom de la future société ; l'adresse définitive sera ~~horecrew.be~~ gohoreca.be (voir 2026-12-31). |
 | 2026-12-24 | ~~Lancement gratuit jusqu'au 30 juin 2027~~ (annulé le 2026-12-29). Compte employeur obligatoire, annonces vérifiées. |
 | 2026-12-24 | ~~Packs de crédits~~ (remplacés le 2026-12-29) (ex. 1 crédit = annonce classique, 5 crédits = annonce express). Voir `docs/modele-economique.md`. |
 | 2026-12-24 | Ordre des chantiers : Supabase, domaine, pages légales, lancement. Mollie dès le lancement (plus de période gratuite). |
@@ -32,6 +32,7 @@ Ce fichier donne le contexte du projet à toute nouvelle session de Claude (ou �
 - Ne jamais committer directement sur `main` : passer par `feature/…`, `fix/…` ou `docs/…`, puis une PR.
 - Messages de commit en français, à l'infinitif (« Ajouter… », « Corriger… »).
 - Mettre à jour `CHANGELOG.md` à chaque version, et ce fichier à chaque décision importante.
+- Nom : toujours écrire **Go!Horeca** (textes) ou gohoreca (adresses). « HoreCrew » ne reste que dans l'adresse du dépôt GitHub et du site (`julien-fdz.github.io/HoreCrew`), jusqu'au renommage du dépôt avec l'étape domaine.
 - Garder `noindex` tant que les offres sont fictives (sinon de fausses offres apparaîtraient sur Google for Jobs).
 - Aucun secret dans le dépôt : la clé `service_role` Supabase et la clé Mollie vont dans les secrets de Supabase, jamais dans le front.
 - Option Shortlist : ne pas la vendre avant d'avoir vérifié l'enregistrement d'agence de recrutement-sélection (Wallonie, Bruxelles).

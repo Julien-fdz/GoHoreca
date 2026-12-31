@@ -1,5 +1,5 @@
 -- =====================================================================
--- Horecrew : une offre de test, pour vérifier que tout fonctionne.
+-- Go!Horeca : une offre de test, pour vérifier que tout fonctionne.
 -- Avant : Supabase › Authentication › Users › Add user › Create new user
 --         (ton adresse e-mail, un mot de passe, « Auto Confirm User » coché).
 -- Ensuite : remplace TON_EMAIL ci-dessous (2 fois), puis SQL Editor › Run.
@@ -15,8 +15,8 @@ with employeur as (
 insert into public.offres (owner_id, etablissement_id, titre, categorie, contrat, horaire, ville,
                            salaire, unite, description, missions, profil, avantages,
                            formule, statut, publiee_le, expire_le)
-select owner_id, id, 'Offre de test Horecrew', 'salle', 'CDI', 'continu', 'Bruxelles',
-       '2 400 €', 'brut / mois', 'Offre créée pour tester la base de données Horecrew.',
+select owner_id, id, 'Offre de test Go!Horeca', 'salle', 'CDI', 'continu', 'Bruxelles',
+       '2 400 €', 'brut / mois', 'Offre créée pour tester la base de données Go!Horeca.',
        array['Vérifier que l''offre s''affiche'], array['Aucun'], array['Test'],
        'silver', 'publiee', now(), now() + interval '3 days'
 from etab;

@@ -14,7 +14,7 @@ Les offres, les candidatures et les CV sont enregistrés pour de vrai. Le site e
 - [x] Claude : brancher l'app (`app/`) sur Supabase, en plus de `data/offres.json` tant qu'il n'y a pas d'offres réelles
 - [x] Claude : brancher le formulaire de candidature du site (avec envoi du CV dans le stockage privé), testé avec une base simulée
 - [x] Toi : créer une offre de test (script fourni par Claude)
-- [ ] Toi : postuler à « Offre de test Horecrew » depuis ton téléphone et vérifier la candidature dans Supabase : une candidature envoyée doit apparaître dans Supabase
+- [ ] Toi : postuler à « Offre de test Go!Horeca » depuis ton téléphone et vérifier la candidature dans Supabase : une candidature envoyée doit apparaître dans Supabase
 
 ## Terminé quand
 Une candidature envoyée depuis le site est visible dans Supabase, et l'app affiche les offres de la base.

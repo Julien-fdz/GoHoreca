@@ -12,7 +12,7 @@ Payer à l'annonce dès le lancement, avec trois formules : Bronze *urgence* 49 
 - [x] Gold : tête de liste 7 jours, badge et contour dorés, candidatures illimitées, garantie
 - [x] WhatsApp réservé à Bronze (urgence)
 - [x] App mobile : mêmes règles que le site selon la formule
-- [x] Garantie Horecrew : +10 jours si aucune candidature
+- [x] Garantie Go!Horeca : +10 jours si aucune candidature
 - [x] FAQ, bandeau employeur, cahier des charges et modèle économique mis à jour
 - [ ] Avec Mollie : vrai paiement des formules
 - [x] Toi : valider l'aperçu des tarifs

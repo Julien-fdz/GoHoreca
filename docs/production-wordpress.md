@@ -5,7 +5,7 @@ La maquette n'enregistre rien. Le vrai site est prévu sous WordPress.
 ## Hébergement
 
 - **Combell** (hébergeur belge) ou **o2switch**.
-- Nom de domaine : `horecrew.be`.
+- Nom de domaine : `gohoreca.be`.
 - HTTPS obligatoire (certificat Let's Encrypt fourni par l'hébergeur).
 
 ## Extensions
