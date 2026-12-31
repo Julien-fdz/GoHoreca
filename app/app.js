@@ -225,7 +225,25 @@
       });
   }
 
-  load();
+  /* Écran d'accueil « Bienvenue sur Go!Horeca » : visible au moins 1,6 s à l'ouverture,
+     puis il s'efface dès que les offres sont prêtes. Une seule fois par session. */
+  var splash = document.getElementById("splash");
+  var splashStart = Date.now();
+  var skipSplash = false;
+  try { skipSplash = sessionStorage.getItem("gohoreca_splash") === "1"; sessionStorage.setItem("gohoreca_splash", "1"); } catch (e) { /* stockage indisponible */ }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function hideSplash() {
+    if (!splash || splash.classList.contains("out")) return;
+    splash.classList.add("out");
+    setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 600);
+  }
+  if (splash && skipSplash) { splash.parentNode.removeChild(splash); splash = null; }
+  setTimeout(hideSplash, 3500); /* sécurité : jamais bloqué plus de 3,5 s */
+
+  load().then(function () {
+    var wait = Math.max(0, (reduce ? 700 : 1600) - (Date.now() - splashStart));
+    setTimeout(hideSplash, wait);
+  });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function () { /* l'app marche aussi sans */ });

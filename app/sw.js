@@ -1,7 +1,7 @@
 /* Go!Horeca mobile - service worker : l'app s'ouvre même sans réseau.
    Coquille de l'app en cache ; offres : réseau d'abord, cache en secours. */
-var VERSION = "gohoreca-app-v8";
-var SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "../assets/img/marque/icone.png", "../assets/img/marque/logo.png", "../assets/js/base.js"];
+var VERSION = "gohoreca-app-v9";
+var SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "../assets/img/marque/icone.png", "../assets/img/marque/logo.png", "../assets/img/marque/logo-blanc.png", "../assets/js/base.js"];
 var DATA = "../data/offres.json";
 
 self.addEventListener("install", function (e) {

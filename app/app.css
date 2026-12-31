@@ -132,3 +132,49 @@ a { color: var(--accent); }
 /* Charte Go!Horeca (v0.8.0) */
 .app-logo { height: 30px; width: auto; display: block; }
 @media (prefers-color-scheme: dark) { .app-logo { content: url("../assets/img/marque/logo-blanc.png"); } }
+
+/* ===== Écran d'accueil « Bienvenue sur Go!Horeca » (v0.9.0) ===== */
+.splash { position: fixed; inset: 0; z-index: 100; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center;
+  transition: opacity .5s ease, visibility .5s; animation: splash-auto .4s ease 4s forwards; }
+.splash.out { opacity: 0; visibility: hidden; }
+.splash-icon { width: 112px; height: 112px; margin-bottom: 18px; animation: splash-pop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+.splash-hello { margin: 0; font-size: 18px; font-weight: 600; color: #4A4A4A; animation: splash-rise .6s cubic-bezier(.2, .8, .2, 1) .35s both; }
+.splash-logo { width: min(240px, 70vw); height: auto; animation: splash-rise .6s cubic-bezier(.2, .8, .2, 1) .5s both; }
+.splash-tag { margin: 4px 0 0; font-size: 15px; font-weight: 500; color: #5C5C5C; animation: splash-rise .6s cubic-bezier(.2, .8, .2, 1) .7s both; }
+.splash-dots { display: flex; gap: 8px; margin-top: 26px; }
+.splash-dots i { width: 9px; height: 9px; border-radius: 50%; background: #E01E26; animation: splash-dot 1s ease-in-out infinite; }
+.splash-dots i:nth-child(2) { animation-delay: .15s; } .splash-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes splash-pop { from { opacity: 0; transform: scale(.3) rotate(-18deg); } }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes splash-dot { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(-7px); opacity: 1; } }
+@keyframes splash-auto { to { opacity: 0; visibility: hidden; } }
+@media (prefers-color-scheme: dark) {
+  .splash { background: #111111; }
+  .splash-hello, .splash-tag { color: #CFCFCF; }
+  .splash-logo { content: url("../assets/img/marque/logo-blanc.png"); }
+}
+
+/* ===== Effets ===== */
+.app-logo { animation: logo-in .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes logo-in { from { opacity: 0; transform: scale(.85); } }
+.tab { transition: background-color .25s, color .25s, transform .12s; }
+.tab:active { transform: scale(.97); }
+.feed .job { animation: card-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.feed .job:nth-child(2) { animation-delay: .05s; } .feed .job:nth-child(3) { animation-delay: .1s; } .feed .job:nth-child(4) { animation-delay: .15s; }
+.feed .job:nth-child(5) { animation-delay: .2s; } .feed .job:nth-child(6) { animation-delay: .25s; } .feed .job:nth-child(n+7) { animation-delay: .3s; }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } }
+.btn { transition: transform .12s, box-shadow .15s, background-color .15s; }
+.btn:active { transform: scale(.95); }
+.btn-apply { position: relative; overflow: hidden; box-shadow: 0 4px 14px rgba(224, 30, 38, .3); }
+.btn-apply::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-20deg); animation: shine 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 75% { left: -60%; } 100% { left: 130%; } }
+.tag.gold { position: relative; overflow: hidden; background: linear-gradient(135deg, #FFE9A8, #F5C94A 55%, #FFE9A8); color: #5C3F00; box-shadow: 0 0 0 1px #C99A1E, 0 0 8px rgba(245, 201, 74, .5); }
+.tag.gold::after { content: ""; position: absolute; top: -20%; left: -80%; width: 50%; height: 140%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .95), transparent); transform: skewX(-20deg); animation: gold-shine 2.6s ease-in-out infinite; }
+@keyframes gold-shine { 0%, 55% { left: -80%; } 100% { left: 140%; } }
+.tag.urgent { animation: urgent-pulse 2s ease-in-out infinite; }
+@keyframes urgent-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 30, 38, .45); } 50% { box-shadow: 0 0 0 5px rgba(224, 30, 38, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .splash-icon, .splash-hello, .splash-logo, .splash-tag, .splash-dots i, .app-logo, .feed .job, .tag.urgent { animation: none; }
+  .btn-apply::after, .tag.gold::after { animation: none; display: none; }
+  .btn:active, .tab:active { transform: none; }
+}

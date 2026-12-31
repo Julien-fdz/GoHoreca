@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.9.0] - 2026-12-31
+
+### Ajouté
+- App : écran d'accueil « Bienvenue sur Go!Horeca » à l'ouverture (icône qui apparaît en rebond, logo, slogan, points de chargement), une fois par session, effacé dès que les offres sont prêtes.
+- App : effets (cartes qui apparaissent l'une après l'autre, reflet sur « Postuler », badge Gold brillant, badge Urgent qui pulse, onglets et boutons qui réagissent au toucher). Tout est désactivé si le téléphone demande moins d'animations.
+
 ## [0.8.1] - 2026-12-31
 
 ### Modifié
