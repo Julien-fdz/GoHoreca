@@ -1,15 +1,15 @@
 /* Horecrew - logique de la maquette (données fictives, rien n'est enregistré) */
-const BRAND = "Horecrew";
+const BRAND = "Go!Horeca";
 const WA_NUMBER = "32470123456"; // démo
 
 /* ---------- i18n ---------- */
 const I18N = {
   fr:{nav_app:"App mobile",app_t:"Les offres dans votre poche",app_p:"Installez l'app Horecrew : les nouveaux emplois et les extras du soir, en un coup d'œil.",app_cta:"Ouvrir l'app",nav_jobs:"Offres",nav_post:"Publier",nav_mine:"Mes annonces",nav_pricing:"Tarifs",cta_post:"Publier une offre",
-    slogan:"Le job Horeca, en 30 secondes.",hero_a:"Le job Horeca,",hero_b:"en 30 secondes.",
-    hero_sub:"Cuisine, salle, bar, hôtel. Des offres vérifiées partout en Belgique. Postulez sans compte, depuis votre téléphone.",
+    slogan:"Le job Horeca, en 30 secondes.",hero_a:"Quelle tenue vous va",hero_b:"?",
+    hero_sub:"Ton job Horeca en 30 secondes. Go!",
     active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
     urgent_only:"Urgent",x72:"Extra 72 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
-    results:"offres",result:"offre",latest:"Dernières offres",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
+    results:"offres",result:"offre",latest:"La carte du jour",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
     apply30:"Postuler en 30 s",apply:"Postuler",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
     emp_t:"Vous cherchez du personnel ?",emp_p:"Votre annonce en ligne en 3 minutes, vue par des milliers de pros de l'Horeca.",
     f_legal:"Mentions légales",f_gdpr:"Vie privée (RGPD)",f_contact:"Contact",
@@ -19,11 +19,11 @@ const I18N = {
     my_title:"Mes annonces",candidates:"candidatures",call:"Appeler",whatsapp:"WhatsApp",ask_itw:"Activer la Shortlist",
     pricing_t:"Des prix simples. Sans engagement.",faq:"Questions fréquentes",choose:"Choisir"},
   nl:{nav_app:"Mobiele app",app_t:"De vacatures op zak",app_p:"Installeer de Horecrew-app: nieuwe jobs en extra's van vanavond, in één oogopslag.",app_cta:"App openen",nav_jobs:"Vacatures",nav_post:"Plaatsen",nav_mine:"Mijn advertenties",nav_pricing:"Tarieven",cta_post:"Vacature plaatsen",
-    slogan:"De horecajob, in 30 seconden.",hero_a:"De horecajob,",hero_b:"in 30 seconden.",
-    hero_sub:"Keuken, zaal, bar, hotel. Gecontroleerde vacatures in heel België. Solliciteer zonder account, vanaf je gsm.",
+    slogan:"De horecajob, in 30 seconden.",hero_a:"Welke outfit past bij jou",hero_b:"?",
+    hero_sub:"Jouw horecajob in 30 seconden. Go!",
     active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
     urgent_only:"Dringend",x72:"Extra 72 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
-    results:"vacatures",result:"vacature",latest:"Nieuwste vacatures",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
+    results:"vacatures",result:"vacature",latest:"Menu van de dag",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
     apply30:"Solliciteer in 30 s",apply:"Solliciteren",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
     emp_t:"Op zoek naar personeel?",emp_p:"Je vacature online in 3 minuten, gezien door duizenden horecaprofessionals.",
     f_legal:"Juridische info",f_gdpr:"Privacy (GDPR)",f_contact:"Contact",
@@ -132,12 +132,16 @@ const sorted = () => liveJobs().sort((a,b)=>(boosted(b)?1:0)-(boosted(a)?1:0) ||
 /* ---------- State ---------- */
 const F = {q:"",loc:"",chip:"",contract:"",schedule:"",urgent:false,x72:false};
 const CHIPS = [["contract","CDD","CDD"],["contract","CDI","CDI"],["contract","Extra","Extra"],["contract","Flexi-job","Flexi-job"],["contract","Indépendant","Indépendant"],["contract","Étudiant","Étudiant"]];
+/* Mascottes de l'accueil (« l'équipe des O ») : un métier regroupe une ou plusieurs catégories. */
+const METIERS = {cuisine:["cuisine","plonge"],salle:["salle","bar"],service:["hotel","management","salle"]};
+const MASCOTS = [["cuisine","Cuisine","o-toque",100,180],["salle","Salle","o-noeud",80,100],["service","Service","o-cloche",80,120]];
 function matches(j){
   if(F.q){const q=norm(F.q).trim(); const hay=norm([j.title,j.company,CATS[j.cat],j.desc,j.city].join(" ")); if(!q.split(/\s+/).every(w=>hay.includes(w))) return false;}
   if(F.loc){ if(F.loc.startsWith("p:")){ if(PROV[j.city]!==F.loc.slice(2)) return false;} else if(j.city!==F.loc.slice(2)) return false; }
   if(F.chip){const [type,v]=F.chip.split(":");
     if(type==="contract" && j.contract!==v) return false;
-    if(type==="sector" && !(j.sectors||[]).includes(v)) return false;}
+    if(type==="sector" && !(j.sectors||[]).includes(v)) return false;
+    if(type==="metier" && !(METIERS[v]||[]).includes(j.cat)) return false;}
   if(F.contract && j.contract!==F.contract) return false;
   if(F.schedule && j.schedule!==F.schedule) return false;
   if(F.urgent && !j.urgent) return false;
@@ -183,27 +187,34 @@ function heroVisual(live,urgentCount){
 }
 function viewHome(){
   const live=liveJobs(), urgentCount=live.filter(j=>j.urgent).length;
-  return `<section class="hero"><div class="wrap">
-    <div class="hero-top"><span class="hero-icons" aria-hidden="true">${HERO_ICONS.map((d,i)=>`<svg class="pop" style="animation-delay:${.1+i*.15}s" viewBox="0 0 24 24">${d}</svg>`).join("")}</span><span class="live rise" style="animation-delay:.7s" aria-live="polite"><i aria-hidden="true"></i><span id="activeCount">${live.length}</span>&nbsp;${t("active")}</span></div>
-    <h1 class="rise" style="animation-delay:.15s">${t("hero_a")} <em>${t("hero_b")}</em></h1>
-    <p class="hero-sub rise" style="animation-delay:.3s">${t("hero_sub")}</p>
-    ${heroVisual(live,urgentCount)}
-    <form class="search rise" style="animation-delay:.45s" role="search" id="searchForm">
-      <div class="field-ico">${ICON.search}<label class="sr" for="q">Métier</label><input id="q" type="search" placeholder="${t("search_ph")}" value="${esc(F.q)}" autocomplete="off"></div>
-      <div class="field-ico">${ICON.pin}<label class="sr" for="loc">Ville ou province</label><select id="loc">${locOptions(F.loc)}</select></div>
-      <button class="btn btn-primary" type="submit">${t("search")}</button>
-    </form>
-    <div class="chips" role="group" aria-label="Catégories">
-      <button type="button" class="chip urgent-chip" id="urgentChip" aria-pressed="${F.urgent}">${t("urgent_only")} (${urgentCount})</button>
-      ${CHIPS.map(([ty,v,l])=>`<button type="button" class="chip" data-chip="${ty}:${v}" aria-pressed="${F.chip===ty+":"+v}">${l}</button>`).join("")}
+  return `<section class="hero">
+    <div class="hero-slides" aria-hidden="true">${HERO_PHOTOS.map(src=>`<img src="${src}" alt="" width="1600" height="900" decoding="async">`).join("")}</div>
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <span class="live rise" aria-live="polite"><i aria-hidden="true"></i><span id="activeCount">${live.length}</span>&nbsp;${t("active")}</span>
+        <h1 class="rise" style="animation-delay:.15s">${t("hero_a")} <em>${t("hero_b")}</em></h1>
+        <p class="hero-sub rise" style="animation-delay:.3s">${t("hero_sub")}</p>
+        <form class="search rise" style="animation-delay:.45s" role="search" id="searchForm">
+          <div class="field-ico">${ICON.search}<label class="sr" for="q">Métier</label><input id="q" type="search" placeholder="${t("search_ph")}" value="${esc(F.q)}" autocomplete="off"></div>
+          <div class="field-ico">${ICON.pin}<label class="sr" for="loc">Ville ou province</label><select id="loc">${locOptions(F.loc)}</select></div>
+          <button class="btn btn-primary" type="submit">${t("search")}</button>
+        </form>
+      </div>
+      <div class="mascots" role="group" aria-label="Choisir un métier">
+        ${MASCOTS.map(([v,l,img,w,h])=>`<button type="button" class="mascot" data-chip="metier:${v}" aria-pressed="${F.chip==="metier:"+v}"><img src="assets/img/marque/${img}.png" alt="" width="${w}" height="${h}"><span>${l}</span></button>`).join("")}
+      </div>
     </div>
-  </div></section>
+  </section>
   <div class="wrap board">
     <section aria-labelledby="listTitle" style="display:grid;gap:14px;min-width:0">
       <div class="list-head"><h2 id="listTitle">${t("latest")}</h2><span id="resCount" aria-live="polite"></span></div>
+      <div class="chips" role="group" aria-label="Type de contrat">
+        <button type="button" class="chip urgent-chip" id="urgentChip" aria-pressed="${F.urgent}">${t("urgent_only")} (${urgentCount})</button>
+        ${CHIPS.map(([ty,v,l])=>`<button type="button" class="chip" data-chip="${ty}:${v}" aria-pressed="${F.chip===ty+":"+v}">${l}</button>`).join("")}
+      </div>
       <ul class="jobs" id="jobList"></ul>
       <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 89 € HTVA, Annonce Bronze (urgence 72 h) 49 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
-      <div class="app-banner"><div><h3>${t("app_t")}</h3><p>${t("app_p")}</p></div><a class="btn btn-primary" href="app/">${t("app_cta")}</a></div>
+      <div class="app-banner"><img src="assets/img/marque/icone.png" alt="" width="96" height="96"><div><h3>${t("app_t")}</h3><p>${t("app_p")}</p></div><a class="btn" href="app/">${t("app_cta")}</a></div>
     </section>
   </div>`;
 }
@@ -654,6 +665,7 @@ function render(){
   const r=route();
   const ld=document.getElementById("jobLd"); if(ld) ld.remove();
   $("#app").innerHTML=r.html;
+  document.body.classList.toggle("home", r.html.startsWith('<section class="hero">'));
   if(r.bind) r.bind();
   document.querySelectorAll("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",false));
   document.querySelectorAll(`[data-nav="${r.nav}"]`).forEach(a=>a.setAttribute("aria-current","page"));

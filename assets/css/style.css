@@ -416,3 +416,101 @@ body{background-image:url("../img/motif-horeca.svg");background-size:168px}
 @keyframes goldshine{0%,55%{left:-80%}100%{left:140%}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 1px #C99A1E,0 0 4px rgba(245,201,74,.3)}50%{box-shadow:0 0 0 1px #C99A1E,0 0 12px rgba(245,201,74,.75)}}
 @media (prefers-reduced-motion:reduce){.hero,.logo-mark,.top-cta::after,.emp-banner .btn::after,.pop,.rise,.slide,.b-boost,.b-boost::after{animation:none}.top-cta:hover,.emp-banner .btn:hover,a.apply-btn:hover,a.apply-btn:active{transform:none}}
+
+/* =====================================================================
+   Charte Go!Horeca (version 0.8.0)
+   Blanc #FFFFFF · gris perle #F3F3F3 · noir #111111 · rouge #E01E26 · police Outfit.
+   ===================================================================== */
+:root{
+  --bg:#F3F3F3; --surface:#FFFFFF; --surface-2:#F3F3F3; --line:#E4E4E4;
+  --ink:#111111; --ink-2:#4A4A4A; --muted:#5C5C5C;
+  --accent:#E01E26; --accent-hover:#B5121B; --accent-bright:#E01E26; --accent-soft:#FDE3E4; --on-accent:#FFFFFF; --accent-ink:#B5121B; --accent-on-ink:#FF8A8E;
+  --hero:#111111; --hero-ink:#FFFFFF; --hero-ink-2:#FFFFFF; --hero-em:#E01E26; --foot:#111111;
+  --f-display:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-body:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111111; --surface:#1C1C1C; --surface-2:#262626; --line:#333333;
+  --ink:#F3F3F3; --ink-2:#CFCFCF; --muted:#A8A8A8;
+  --accent:#FF4A51; --accent-hover:#FF6B70; --accent-bright:#FF4A51; --accent-soft:#3A1416; --on-accent:#111111; --accent-ink:#FF8A8E; --accent-on-ink:#B5121B;
+  --hero:#000000; --foot:#000000}}
+:root[data-theme="dark"]{
+  --bg:#111111; --surface:#1C1C1C; --surface-2:#262626; --line:#333333;
+  --ink:#F3F3F3; --ink-2:#CFCFCF; --muted:#A8A8A8;
+  --accent:#FF4A51; --accent-hover:#FF6B70; --accent-bright:#FF4A51; --accent-soft:#3A1416; --on-accent:#111111; --accent-ink:#FF8A8E; --accent-on-ink:#B5121B;
+  --hero:#000000; --foot:#000000}
+body{background-image:none}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em}
+
+/* Logo */
+.logo-mark{display:none}
+.logo-img{height:36px;width:auto;display:block}
+.logo-light{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-dark{display:none}:root:not([data-theme="light"]) .logo-light{display:block}}
+:root[data-theme="dark"] .logo-dark{display:none}
+:root[data-theme="dark"] .logo-light{display:block}
+.logo-mark,.logo{animation:none}
+
+/* Accueil : l'en-tête est posé sur le haut des photos */
+body.home .top{position:absolute;left:0;right:0;background:transparent;border-bottom:0}
+body.home .logo-dark{display:none}
+body.home .logo-light{display:block;filter:drop-shadow(0 1px 6px rgba(0,0,0,.6))}
+body.home .topnav a{color:#FFFFFF;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+body.home .topnav a[aria-current="page"]{background:#FFFFFF;color:#111111;text-shadow:none}
+
+/* Bandeau photos (carrousel en fondu, cadrage sur les visages) */
+.hero{position:relative;overflow:hidden;background:var(--hero);animation:none;color:#FFFFFF;
+  min-height:min(100svh,931px);display:flex;align-items:flex-end}
+.hero-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;transform-origin:center 18%;opacity:0;animation:fondu 36s linear infinite}
+.hero-slides img:first-child{opacity:1}
+.hero-slides img:nth-child(2){animation-delay:6s}.hero-slides img:nth-child(3){animation-delay:12s}
+.hero-slides img:nth-child(4){animation-delay:18s}.hero-slides img:nth-child(5){animation-delay:24s}.hero-slides img:nth-child(6){animation-delay:30s}
+@keyframes fondu{0%{opacity:0;transform:scale(1)}4%{opacity:1}17%{opacity:1}21%{opacity:0;transform:scale(1.08)}100%{opacity:0}}
+.hero .wrap.hero-inner{position:relative;width:100%;padding-block:120px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+.hero-text{flex:999 1 520px;min-width:0;max-width:760px;display:grid;gap:14px;text-shadow:0 2px 12px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
+.hero h1{font-size:clamp(2.3rem,6vw,3.75rem);line-height:1.05;letter-spacing:-.02em;font-weight:800;color:#FFFFFF}
+.hero h1 em{font-style:normal;color:var(--accent-bright);font-weight:800}
+.hero .hero-sub{color:#FFFFFF;font-size:1.15rem;font-weight:500}
+.hero .live{color:#FFFFFF;font-weight:600}
+.hero .search{background:rgba(255,255,255,.18);border:0;border-radius:16px;padding:8px;text-shadow:none}
+.hero .search .btn-primary{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.hero .search .field-ico{background:#FFFFFF}
+.mascots{flex:0 1 300px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.mascot{background:#FFFFFF;border:2px solid transparent;border-radius:16px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font:inherit;color:#111111;transition:transform .15s,box-shadow .15s,border-color .15s}
+.mascot img{width:auto;height:auto;max-width:100%}
+.mascot:nth-child(1) img{height:90px}.mascot:nth-child(2) img{height:66px;margin-top:24px}.mascot:nth-child(3) img{height:77px;margin-top:13px}
+.mascot span{font-weight:800;font-size:.95rem}
+.mascot:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.mascot[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(224,30,38,.35)}
+@media (max-width:719px){
+  .hero{min-height:620px}
+  .hero .wrap.hero-inner{padding-block:96px 24px}
+  .mascots{flex:1 1 100%;margin-left:0;max-width:340px}
+  .mascot:nth-child(1) img{height:64px}.mascot:nth-child(2) img{height:46px;margin-top:18px}.mascot:nth-child(3) img{height:54px;margin-top:10px}
+}
+
+/* Liste : filtres sous le titre, sur fond gris perle */
+.board .chips{display:flex;flex-wrap:wrap;gap:8px}
+.board .chip{background:#FFFFFF;color:var(--ink);border:1px solid #CFCFCF}
+.board .chip[aria-pressed="true"]{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}
+.board .chip.urgent-chip{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+.board .chip.urgent-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.list-head h2{font-size:clamp(1.6rem,3vw,2.1rem)}
+.job{border-radius:20px}
+
+/* Bandeaux employeur et app */
+.emp-banner{background:var(--accent);color:#FFFFFF;border-radius:24px;padding:28px}
+.emp-banner h3{font-size:1.8rem}
+.emp-banner p{opacity:1}
+.emp-banner .btn{background:#111111;color:#FFFFFF;border-color:#111111}
+.app-banner{border:0;border-radius:24px;padding:22px;grid-template-columns:auto 1fr;align-items:center;gap:16px 20px}
+.app-banner img{width:72px;height:72px}
+.app-banner .btn{background:#111111;color:#FFFFFF;border-color:#111111;justify-self:start;grid-column:1/-1}
+@media (min-width:720px){.app-banner{grid-template-columns:auto 1fr auto}.app-banner .btn{grid-column:auto}}
+
+/* Pied de page noir, sans motif */
+footer{background:var(--foot);background-image:none}
+.foot-logo{height:34px;width:auto;display:block}
+
+@media (prefers-reduced-motion:reduce){.hero-slides img{animation:none}.mascot{transition:none}.mascot:hover{transform:none}}
