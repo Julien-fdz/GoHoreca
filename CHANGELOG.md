@@ -6,6 +6,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Modifié
 - Photos d'accueil en meilleure qualité (1264 px au lieu de 800, à partir des fichiers fournis).
+- La photo couvre toute la largeur, sans bordure blanche sur les côtés.
+- Logo plus grand, menu du haut centré et agrandi.
 - La photo d'accueil ne défile plus : une photo est tirée au hasard à chaque chargement et ne change qu'en actualisant la page.
 
 ## [0.9.0] - 2026-12-31
