@@ -15,7 +15,7 @@ with employeur as (
 insert into public.offres (owner_id, etablissement_id, titre, categorie, contrat, horaire, ville,
                            salaire, unite, description, missions, profil, avantages,
                            formule, statut, publiee_le, expire_le)
-select owner_id, id, 'Offre de test (ne pas postuler)', 'salle', 'CDI', 'continu', 'Bruxelles',
+select owner_id, id, 'Offre de test Horecrew', 'salle', 'CDI', 'continu', 'Bruxelles',
        '2 400 €', 'brut / mois', 'Offre créée pour tester la base de données Horecrew.',
        array['Vérifier que l''offre s''affiche'], array['Aucun'], array['Test'],
        'silver', 'publiee', now(), now() + interval '3 days'
