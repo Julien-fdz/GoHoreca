@@ -15,10 +15,10 @@ Rappel : le code envoyé aux visiteurs (HTML, CSS, JavaScript) reste toujours vi
 - [ ] Claude : mettre à jour les liens (README, CLAUDE.md, page 404, app)
 - [ ] Toi : passer le dépôt GitHub en privé (Settings → Change visibility)
 - [ ] Toi : désactiver GitHub Pages (Settings → Pages)
-- [ ] Toi : déposer la marque « Horecrew » à l'OBPI/BOIP (facultatif, mais conseillé)
+- [ ] Toi : déposer la marque « Go!Horeca » à l'OBPI/BOIP (facultatif, mais conseillé)
 
 ## À savoir
-- L'adresse du site change : `julien-fdz.github.io/HoreCrew` laisse la place à `….pages.dev`, puis à **horecrew.be** (étape suivante).
+- L'adresse du site change : `julien-fdz.github.io/HoreCrew` laisse la place à `….pages.dev`, puis à **gohoreca.be** (étape suivante).
 - Rien ne change dans la méthode : branches, Pull Requests, mise en ligne automatique à chaque fusion.
 - Cloudflare Pages gratuit : sites, requêtes et bande passante illimités, jusqu'à 500 mises en ligne par mois.
 

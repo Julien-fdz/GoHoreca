@@ -8,7 +8,7 @@ Donner une ambiance Horeca à la page d'accueil, sans gêner la lecture : le cho
 ## Ce qui est en place
 - [x] Motif d'icônes Horeca (toques, verres, tasses, couverts) en filigrane, visible à gauche et qui s'efface vers la droite (`assets/img/motif-horeca.svg`)
 - [x] Fenêtre arrondie à droite, avec la **dernière offre publiée** en carte flottante et le nombre d'offres urgentes (écrans larges uniquement)
-- [x] En attendant la photo : illustration aux couleurs de Horecrew (cloche et verre)
+- [x] En attendant la photo : illustration aux couleurs de Go!Horeca (cloche et verre)
 - [x] Téléphone : motif discret seulement, pas de fenêtre (pour garder la place pour la recherche)
 - [x] Mode sombre
 
