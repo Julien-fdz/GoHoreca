@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.8.1] - 2026-12-31
+
+### Modifié
+- Ancien nom remplacé par Go!Horeca partout (site, app, page 404, documentation, licence, scripts Supabase) et adresses de contact en @gohoreca.be. Seule l'adresse du dépôt GitHub et du site garde « HoreCrew » jusqu'au renommage du dépôt.
+
 ## [0.8.0] - 2026-12-31
 
 ### Modifié

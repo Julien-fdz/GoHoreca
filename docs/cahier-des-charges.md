@@ -1,4 +1,4 @@
-# Cahier des charges : Horecrew
+# Cahier des charges : Go!Horeca
 
 La maquette en ligne sert de cahier des charges visuel. Ce document en résume les règles.
 
@@ -28,8 +28,8 @@ La maquette en ligne sert de cahier des charges visuel. Ce document en résume l
 | Formule | Prix | Durée | Avantages |
 | --- | --- | --- | --- |
 | Annonce Bronze *urgence* | 49 € | 72 h | Date et horaire du shift, badge Urgent, expiration automatique |
-| Annonce Silver | 89 € | 14 jours | Jusqu'à 20 candidatures reçues par e-mail, garantie Horecrew |
-| Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Horecrew |
+| Annonce Silver | 89 € | 14 jours | Jusqu'à 20 candidatures reçues par e-mail, garantie Go!Horeca |
+| Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, candidatures illimitées, garantie Go!Horeca |
 | Option Shortlist | masquée | par annonce | En attente de la vérification de l'enregistrement d'agence |
 
 - **Garantie** (Silver et Gold) : aucune candidature pendant la durée de l'annonce, et elle est prolongée gratuitement de 10 jours.

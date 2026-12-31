@@ -1,5 +1,5 @@
 -- =====================================================================
--- Horecrew : schéma initial de la base de données (Supabase)
+-- Go!Horeca : schéma initial de la base de données (Supabase)
 -- À coller une seule fois dans Supabase › SQL Editor › New query › Run.
 --
 -- Qui peut faire quoi :

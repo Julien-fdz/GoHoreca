@@ -1,6 +1,6 @@
 # Méthode de travail
 
-Comment le projet Horecrew est organisé sur GitHub. Il suffit de connaître trois mots : **branche**, **commit** et **version**.
+Comment le projet Go!Horeca est organisé sur GitHub. Il suffit de connaître trois mots : **branche**, **commit** et **version**.
 
 ## 1. Les branches
 

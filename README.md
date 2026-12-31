@@ -1,8 +1,8 @@
-# Horecrew
+# Go!Horeca
 
 **Le job Horeca, en 30 secondes.** Site d'emploi 100 % Horeca pour la Belgique francophone (Bruxelles et Wallonie).
 
-[![Site en ligne](https://img.shields.io/badge/démo-en_ligne-C4431C)](https://julien-fdz.github.io/HoreCrew/)
+[![Site en ligne](https://img.shields.io/badge/démo-en_ligne-E01E26)](https://julien-fdz.github.io/HoreCrew/)
 [![Vérifications](https://github.com/Julien-fdz/HoreCrew/actions/workflows/ci.yml/badge.svg)](https://github.com/Julien-fdz/HoreCrew/actions/workflows/ci.yml)
 ![Statut](https://img.shields.io/badge/statut-prototype-8A5A00)
 
@@ -88,7 +88,7 @@ Le site est publié par **GitHub Pages** depuis la branche `main`, dossier racin
 - [x] Mise en ligne de la démo sur GitHub Pages
 - [x] App mobile : fil d'offres Emplois / Extras & urgences
 - [ ] Brancher le site et l'app sur une base de données (Supabase)
-- [ ] Nom de domaine `horecrew.be`
+- [ ] Nom de domaine `gohoreca.be`
 - [ ] Site de production sous WordPress (voir [docs/production-wordpress.md](docs/production-wordpress.md))
 - [ ] Paiement Bancontact réel via Mollie
 - [ ] Version néerlandaise complète
@@ -105,4 +105,4 @@ Le site est publié par **GitHub Pages** depuis la branche `main`, dossier racin
 
 ## Licence
 
-© 2026 Horecrew. Tous droits réservés. Voir [LICENSE](LICENSE).
+© 2026 Go!Horeca. Tous droits réservés. Voir [LICENSE](LICENSE).

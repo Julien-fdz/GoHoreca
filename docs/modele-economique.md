@@ -7,10 +7,10 @@ Décision du 29 décembre 2026 : l'employeur **paie à l'annonce**, dès le lanc
 | Formule | Prix | Durée | Contenu |
 | --- | --- | --- | --- |
 | Annonce Bronze *urgence* | 49 € | 72 h | Shift ce soir ou ce week-end, date et horaire, badge Urgent, contact direct par WhatsApp, expiration automatique |
-| Annonce Silver (« le plus choisi ») | 89 € | 14 jours | Jusqu'à 20 candidatures, reçues par e-mail, idéale pour un CDI ou un CDD, garantie Horecrew |
-| Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, contour doré, candidatures illimitées, garantie Horecrew |
+| Annonce Silver (« le plus choisi ») | 89 € | 14 jours | Jusqu'à 20 candidatures, reçues par e-mail, idéale pour un CDI ou un CDD, garantie Go!Horeca |
+| Annonce Gold | 149 € | 30 jours | 7 jours en tête de liste, badge Gold, contour doré, candidatures illimitées, garantie Go!Horeca |
 
-- **Garantie Horecrew** (Silver et Gold) : aucune candidature pendant la durée de l'annonce, elle est prolongée gratuitement de 10 jours.
+- **Garantie Go!Horeca** (Silver et Gold) : aucune candidature pendant la durée de l'annonce, elle est prolongée gratuitement de 10 jours.
 - **WhatsApp** réservé à Bronze (urgence). Silver et Gold : les candidats passent par le formulaire (e-mail), pour ne pas déranger l'employeur pendant 30 jours.
 - **Silver** : Limite réglée par `SILVER_MAX` dans `assets/js/app.js`.
 - **Site et app mobile** : mêmes règles selon la formule (Gold « À la une », WhatsApp seulement pour Bronze, mêmes durées).

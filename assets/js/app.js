@@ -1,4 +1,4 @@
-/* Horecrew - logique de la maquette (données fictives, rien n'est enregistré) */
+/* Go!Horeca - logique de la maquette (données fictives, rien n'est enregistré) */
 const BRAND = "Go!Horeca";
 const WA_NUMBER = "32470123456"; // démo
 
@@ -572,7 +572,7 @@ const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pou
  ["Puis-je publier un flexi-job ou un job étudiant ?","Oui. Choisissez Flexi-job, Étudiant ou Extra comme type de contrat. Les candidats peuvent filtrer sur ces statuts."],
  ["Recevrai-je une facture ?","Oui, une facture conforme avec numéro de TVA (21 %) est envoyée par email après chaque paiement Bancontact ou carte. Les prix sont indiqués HTVA."]];
 if(!SHORTLIST){ const k=FAQ.findIndex(f=>f[0]==="Comment fonctionne l'option Shortlist ?"); if(k>=0) FAQ.splice(k,1); }
-const CONTACT = (subj) => `mailto:contact@horecrew.be?subject=${encodeURIComponent(subj)}`;
+const CONTACT = (subj) => `mailto:contact@gohoreca.be?subject=${encodeURIComponent(subj)}`;
 function viewPricing(){
   const card=(k,hot,extra)=>{const p=PLANS[k];return `<div class="pcard${hot?" hot":""}">${hot?'<span class="flag">Le plus choisi</span>':""}<h3>${planTitle(p)}</h3>
     <div class="amount">${FREE?`0 € <small>au lieu de ${p.price} € HTVA</small>`:`${p.price} € <small>HTVA</small>`}</div><ul>${extra.map(x=>`<li>${x}</li>`).join("")}</ul>
@@ -594,7 +594,7 @@ function viewPricing(){
     <section class="faq" aria-labelledby="faqT"><h2 id="faqT" style="font-size:1.5rem;margin-bottom:6px">${t("faq")}</h2>
       ${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
     <section class="card" aria-label="Informations légales" style="display:grid;gap:8px;font-size:.9rem;color:var(--ink-2)"><h2 style="font-size:1.1rem;color:var(--ink)">Mentions légales & RGPD</h2>
-      <p>${BRAND} (démo) · Rue fictive 1, 1000 Bruxelles · TVA BE 0000.000.000. ${REG_NOTE} Les données des candidats sont transmises uniquement à l'employeur concerné et supprimées après 6 mois. Droit d'accès et d'effacement : privacy@horecrew.be (démo).</p></section>
+      <p>${BRAND} (démo) · Rue fictive 1, 1000 Bruxelles · TVA BE 0000.000.000. ${REG_NOTE} Les données des candidats sont transmises uniquement à l'employeur concerné et supprimées après 6 mois. Droit d'accès et d'effacement : privacy@gohoreca.be (démo).</p></section>
   </div>`;
 }
 function bindPricing(){document.querySelectorAll("[data-plan]").forEach(a=>a.addEventListener("click",()=>{pub.plan=a.dataset.plan;pub.done=null;pub.step=1;}));
@@ -691,7 +691,7 @@ function applyStatic(){
   document.title=BRAND+" · Jobs Horeca";
 }
 window.addEventListener("hashchange",()=>{$("#toast").hidden=true; if(pub.done && location.hash!=="#publier") resetPub(); render(); if(location.hash!==lastHash){window.scrollTo(0,0);} lastHash=location.hash; const m=$("#app"); if(m) m.focus({preventScroll:true});});
-document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{LANG=b.dataset.lang;try{localStorage.setItem("horecrew_lang",LANG);}catch(e){} render();}));
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{LANG=b.dataset.lang;try{localStorage.setItem("gohoreca_lang",LANG);}catch(e){} render();}));
 render();
 /* Offres réelles enregistrées dans Supabase : ajoutées aux offres de démonstration. */
 const DB_PLAN={bronze:"extra",silver:"essentiel",gold:"boost"};
