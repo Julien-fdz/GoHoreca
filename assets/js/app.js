@@ -8,7 +8,7 @@ const I18N = {
     slogan:"Le job Horeca, en 30 secondes.",hero_a:"Quelle tenue vous va",hero_b:"?",
     hero_sub:"Ton job Horeca en 30 secondes. Go!",
     active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
-    urgent_only:"Urgent",x72:"Extra 72 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
+    urgent_only:"Urgent",x72:"Urgent 24 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
     results:"offres",result:"offre",latest:"La carte du jour",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
     apply30:"Postuler en 30 s",apply:"Postuler",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
     emp_t:"Vous cherchez du personnel ?",emp_p:"Votre annonce en ligne en 3 minutes, vue par des milliers de pros de l'Horeca.",
@@ -22,7 +22,7 @@ const I18N = {
     slogan:"De horecajob, in 30 seconden.",hero_a:"Welke outfit past bij jou",hero_b:"?",
     hero_sub:"Jouw horecajob in 30 seconden. Go!",
     active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
-    urgent_only:"Dringend",x72:"Extra 72 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
+    urgent_only:"Dringend",x72:"Dringend 24 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
     results:"vacatures",result:"vacature",latest:"Menu van de dag",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
     apply30:"Solliciteer in 30 s",apply:"Solliciteren",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
     emp_t:"Op zoek naar personeel?",emp_p:"Je vacature online in 3 minuten, gezien door duizenden horecaprofessionals.",
@@ -51,7 +51,7 @@ const jobs = [
   desc:"Brasserie de 90 couverts à Ixelles, cuisine belge de saison. Nous renforçons la brigade dès cette semaine.",tasks:["Tenir le poste chaud (garnitures, sauces)","Mise en place et respect HACCP","Épauler le sous-chef pendant le coup de feu"],profile:["2 ans d'expérience en brasserie","Français ou néerlandais","Disponible 5 jours sur 7, 2 dimanches par mois"]},
  {id:2,plan:"extra",title:"Serveur·euse extra",cat:"salle",company:"Zoute Beach Club",city:"Knokke",contract:"Extra",schedule:"weekend",pay:"16,50 €",unit:"brut / heure",at:NOW-9*H,urgent:"weekend",tips:true,housing:true,extra72:true,
   desc:"Terrasse sur la plage, 140 places. Renfort pour samedi et dimanche, avec possibilité de prolonger toute la saison.",tasks:["Service en terrasse","Prise de commande sur tablette","Encaissement"],profile:["Expérience en service","Néerlandais apprécié","Bonne résistance au rythme"]},
- {id:3,plan:"essentiel",title:"Commis de cuisine",cat:"cuisine",company:"Le Comptoir de la Batte",city:"Liège",contract:"CDD",schedule:"continu",pay:"2 210 €",unit:"brut / mois",at:NOW-20*H,mine:true,
+ {id:3,plan:"essentiel",maxApps:1,title:"Commis de cuisine",cat:"cuisine",company:"Le Comptoir de la Batte",city:"Liège",contract:"CDD",schedule:"continu",pay:"2 210 €",unit:"brut / mois",at:NOW-20*H,mine:true,
   desc:"Bistrot du marché de la Batte. CDD de 6 mois avec perspective de CDI.",tasks:["Préparations froides et desserts","Plonge batterie en fin de service","Réception des marchandises"],profile:["Débutant motivé accepté","Formation hôtelière appréciée"]},
  {id:4,plan:"essentiel",title:"Barman / Barmaid",cat:"bar",company:"De Ketel",city:"Gand",contract:"Flexi-job",schedule:"soir",pay:"14,80 €",unit:"net / heure",at:NOW-30*H,tips:true,
   desc:"Bar à cocktails près du Korenmarkt. 3 à 4 soirs par semaine en flexi-job.",tasks:["Cocktails classiques et signature","Gestion de la caisse","Ouverture et fermeture du bar"],profile:["1 an de bar minimum","Néerlandais et anglais"]},
@@ -99,8 +99,8 @@ const isNew = j => Date.now()-j.at < 24*H;
 const URGENCES = [["soir","En soirée"],["semaine","En semaine"],["weekend","Les week-ends"],["saison","Saisonnier"],["depannage","Dépannage"],["asap","Dès que possible"]];
 const URG_TXT = Object.fromEntries(URGENCES.map(([v,l])=>[v,l.toLowerCase()]));
 const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(URG_TXT[u]||"en soirée");
-const X72 = 72*H;
-/* Durée selon la formule : Bronze 72 h, Silver 14 jours, Gold 30 jours. */
+const X72 = 24*H; /* nom historique : l'Annonce Bronze dure désormais 24 h */
+/* Durée selon la formule : Bronze 24 h, Silver 14 jours, Gold 30 jours. */
 const SILVER_DAYS = 14;
 const expiresAt = j => j.extra72 ? j.at+X72 : j.at+(j.days||(j.plan==="essentiel"?SILVER_DAYS:30))*24*H;
 const isLive = j => Date.now() < expiresAt(j);
@@ -118,7 +118,7 @@ const ICON = {
 };
 function badges(j,full){
   let b="";
-  if(boosted(j)) b+=`<span class="tag b-boost">★ Gold</span>`;
+  if(j.boost) b+=`<span class="tag b-boost">★ Gold</span>`;
   if(j.urgent) b+=`<span class="tag b-urgent">${esc(urgentLabel(j.urgent,j))}</span>`;
   if(isNew(j)) b+=`<span class="tag b-new">Nouveau</span>`;
   if(j.housing) b+=`<span class="tag b-house">Logement possible</span>`;
@@ -154,8 +154,12 @@ function matches(j){
    preview = aperçu du formulaire : descriptif ouvert, sans liens. */
 const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function jobCard(j,preview){
+  if(!preview && isFull(j)) return `<li><article class="job full" data-testid="job" aria-label="Offre complète">
+    <div class="full-veil" aria-hidden="true"><div class="job-top">${avatar(j)}<div class="job-main"><h3>${esc(j.title)}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div><div class="pay">${esc(j.pay)}</div></div><span class="apply-btn">${t("apply")}</span></div>
+    <div class="full-msg"><span class="tag b-full">Complet</span><p>Cette offre a reçu toutes les candidatures prévues.</p></div>
+    </article></li>`;
   const apply = preview ? `<span class="apply-btn">${t("apply")}</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply")}</a>`;
-  return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">
+  return `<li><article class="job${j.boost?" boost":""}" data-testid="job">
     <div class="job-top">${avatar(j)}
       <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p>
         <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div></div>
@@ -216,7 +220,7 @@ function viewHome(){
         ${CHIPS.map(([ty,v,l])=>`<button type="button" class="chip" data-chip="${ty}:${v}" aria-pressed="${F.chip===ty+":"+v}">${l}</button>`).join("")}
       </div>
       <ul class="jobs" id="jobList"></ul>
-      <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 89 € HTVA, Annonce Bronze (urgence 72 h) 49 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
+      <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 59 € HTVA, Annonce Bronze (shift urgent, 24 h) 29 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
       <div class="app-banner"><img src="assets/img/marque/icone.png" alt="" width="96" height="96"><div><h3>${t("app_t")}</h3><p>${t("app_p")}</p></div><a class="btn" href="app/">${t("app_cta")}</a></div>
     </section>
   </div>`;
@@ -244,6 +248,7 @@ function bindHome(){
 function waLink(j){return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Bonjour, je souhaite postuler pour "${j.title}" chez ${j.company} (${j.city}), vu sur ${BRAND}.`)}`;}
 
 function viewDetail(j){
+  if(j&&isLive(j)&&isFull(j)) return `<div class="wrap page"><div class="empty"><p>Cette offre est complète : elle a reçu toutes les candidatures prévues.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   if(!j||!isLive(j)) return `<div class="wrap page"><div class="empty"><p>${j?"Cette offre a expiré.":"Cette offre n'existe plus."}</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const ctas=`<a class="btn btn-primary btn-block" href="#postuler-${j.id}">${t("apply30")}</a>
     ${waOk(j)?`<a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>`:""}`;
@@ -280,8 +285,7 @@ function seg(name,opts,type="radio",checked){return `<div class="seg">${opts.map
 const drafts={};
 function viewApply(j){
   if(!j) return viewDetail(null);
-  const max=j.maxApps||(j.plan==="essentiel"?SILVER_MAX:0);
-  if(max && applications.filter(a=>a.jobId===j.id).length>=max) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
+  if(isFull(j)) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const d=drafts[j.id]||{exp:"1–2 ans",avail:"Immédiate",langs:["FR"]};
   return `<div class="wrap page" style="max-width:640px">
     <a class="back" href="#offre-${j.id}">${ICON.back} ${esc(j.title)}</a>
@@ -308,7 +312,7 @@ function viewApply(j){
 }
 function setErr(id,msg){const f=$("#"+id); if(!f) return; f.classList.toggle("err",!!msg); const old=f.querySelector(".errmsg"); if(old) old.remove(); if(msg) f.insertAdjacentHTML("beforeend",`<span class="errmsg" role="alert">${esc(msg)}</span>`);}
 function bindApply(j){
-  if(!j) return;
+  if(!j || !$("#applyForm")) return; /* offre complète : pas de formulaire */
   $("#a-phone").addEventListener("input",e=>limitPhone(e.target));
   $("#applyForm").addEventListener("input",e=>{const fd=new FormData(e.currentTarget);
     drafts[j.id]={statut:fd.get("statut"),commune:$("#a-commune").value,name:$("#a-name").value,phone:$("#a-phone").value,email:$("#a-email").value,exp:fd.get("exp"),avail:fd.get("avail"),langs:fd.getAll("langs"),gdpr:$("#a-gdpr").checked};});
@@ -348,10 +352,16 @@ function bindApply(j){
 }
 
 /* ---------- Publish ---------- */
-const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:49,desc:"Pour un shift ce soir ou ce week-end. Badge Urgent, l'annonce expire automatiquement après 72 h."},
-  essentiel:{name:"Annonce Silver",price:89,desc:"14 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Go!Horeca."},
-  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge et contour dorés, candidatures illimitées, garantie Go!Horeca."}};
+const PLANS = {extra:{name:"Bronze",tag:"urgence",price:29,desc:"24 h en ligne pour un shift urgent. Badge Urgent, les candidats vous contactent directement par WhatsApp."},
+  essentiel:{name:"Silver",price:59,desc:"14 jours en ligne, idéale pour un saisonnier, un étudiant, un CDD. Candidatures par e-mail, offre partagée sur les réseaux. Garantie Go!Horeca."},
+  boost:{name:"Gold",price:99,desc:"30 jours en ligne dont 7 jours en tête du site, idéale pour recruter un CDI. Badge Gold et encadré doré, offre partagée sur les réseaux. Garantie Go!Horeca."}};
 const SILVER_MAX = 20;
+/* Limite de candidatures : Bronze illimitée (24 h), Silver 20 maximum (réglable plus bas), Gold illimitée (réglable). 0 = illimitée. */
+const MAX_CHOICES = {essentiel:[5,10,15,20], boost:[5,10,20,50,0]};
+const maxOf = j => j.extra72 || j.plan==="extra" ? 0 : (j.maxApps!=null ? j.maxApps : (j.plan==="essentiel"?SILVER_MAX:0));
+const countOf = j => (j.appsCount||0) + applications.filter(a=>a.jobId===j.id).length;
+const isFull = j => { const m=maxOf(j); return m>0 && countOf(j)>=m; };
+const maxLabel = n => n ? `${n} candidatures maximum` : "Candidatures illimitées";
 /* WhatsApp réservé à l'Annonce Bronze (urgence). */
 const waOk = j => j.plan==="extra";
 const planTitle = p => p.name + (p.tag ? ` <small class="plan-tag">${p.tag}</small>` : "");
@@ -395,6 +405,8 @@ function payCheck(){ /* renvoie {pay, err} à partir des champs du formulaire */
 const CITY_OTHER = "__autre";
 const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return t ? t.charAt(0).toUpperCase()+t.slice(1) : ""; };
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
+function maxOptions(){ const ch=MAX_CHOICES[pub.plan]||[]; if(!ch.includes(pub.maxApps)) pub.maxApps=pub.plan==="essentiel"?SILVER_MAX:0;
+  return ch.map(n=>`<option value="${n}"${pub.maxApps===n?" selected":""}>${maxLabel(n)}</option>`).join(""); }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,logo:pub.logo,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
   pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),desc:pub.desc,tasks:pub.tasks,profile:pub.profile,urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
@@ -423,7 +435,7 @@ function refreshLogo(){ const p=$("#logoPrev"); if(p) p.innerHTML=avatar({logo:p
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
-    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est épinglée en tête de liste pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 72 h.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
+    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est en ligne pour 30 jours, en tête du site pendant ${BOOST_DAYS} jours, avec le badge Gold et son encadré doré.`:j.extra72?`est en ligne pour 24 h avec le badge Urgent.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
     <div class="actions"><a class="btn btn-primary" href="#offres">Voir dans la liste</a><a class="btn btn-ghost" href="#employeur">${t("my_title")}</a><button class="btn btn-ghost" type="button" id="pubAgain">Publier une autre offre</button></div></div></div>`;}
   const s=pub.step, pct=Math.round(s/3*100);
   let body="";
@@ -472,6 +484,7 @@ function viewPublish(){
     <div class="fld" id="f-perk"><label for="p-perk">Autre avantage <span style="font-weight:500;color:var(--muted)">(facultatif)</span></label><input id="p-perk" type="text" data-k="perk" maxlength="40" value="${esc(pub.perk)}" placeholder="Ex. Repas offert, Prime de fin d'année"><span class="hint">Un seul avantage, 40 caractères maximum.</span></div>`;
   if(s===3){ body=`
     <fieldset class="fld"><legend>Choisissez votre formule <span style="font-weight:500;color:var(--muted)">${FREE?"(gratuit pendant le lancement)":"(prix HTVA)"}</span></legend><div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan"><input type="radio" name="p-plan" id="plan-${k}" value="${k}"${pub.plan===k?" checked":""}><label for="plan-${k}"><b>${planTitle(p)}</b><span class="price">${FREE?`<s style="font-size:.9rem;color:var(--muted)">${p.price} €</s> 0 €`:`${p.price} €`}</span><span class="desc">${p.desc}</span></label></div>`).join("")}</div></fieldset>
+    <div class="fld" id="maxAppsRow"${pub.plan==="extra"?" hidden":""}><label for="p-maxapps">Nombre maximum de candidatures</label><select id="p-maxapps">${maxOptions()}</select><p class="hint">L'offre affichera « Complet » et sera floutée une fois ce nombre atteint.</p></div>
     <div class="row2" id="shiftFields"${pub.plan==="extra"?"":" hidden"}>
       <div class="fld" id="f-sdate"><label for="p-sdate">Date du shift *</label><input id="p-sdate" type="date" data-k="shiftDate" min="${todayISO()}" value="${esc(pub.shiftDate)}"></div>
       <div class="fld" id="f-stime"><label for="p-stime">Horaire du shift *</label><input id="p-stime" type="text" data-k="shiftTime" maxlength="30" placeholder="Ex. 18 h – 1 h" value="${esc(pub.shiftTime)}"></div>
@@ -496,7 +509,8 @@ function viewPublish(){
 }
 function updatePreview(){const p=$("#pubPreview"); if(p) p.innerHTML=jobCard(previewJob(),true);
   const tt=$("#totals"); if(tt){tt.innerHTML=totalsHtml(); const pb=$("#payBtn"); if(pb&&!pub.paying) pb.textContent=payLabel();
-    const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
+    const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra";
+    const mr=$("#maxAppsRow"), ms=$("#p-maxapps"); if(mr){ mr.hidden=pub.plan==="extra"; if(ms && ms.dataset.plan!==pub.plan){ ms.innerHTML=maxOptions(); ms.dataset.plan=pub.plan; } } const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
     const ch=$("#codeHint"); if(ch){ch.textContent=codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."; ch.style.color=codeOk()?"var(--sage)":""; ch.style.fontWeight=codeOk()?"700":"";}}}
 function resetPub(){Object.assign(pub,{logo:"",step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",tasks:["","",""],profile:["",""],urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
@@ -521,6 +535,7 @@ function bindPublish(){
       if(el.id==="p-city" && o){ const ci=$("#p-city-other"); if(ci) ci.focus(); }
       syncCity(); setErr("f-city-other",""); setErr("f-city-prov",""); }
     if(el.dataset.list) pub[el.dataset.list][+el.dataset.i]=el.value;
+    if(el.id==="p-maxapps") pub.maxApps=+el.value;
     if(el.name==="p-urgent") pub.urgent=el.value; if(el.name==="p-plan") pub.plan=el.value; if(el.name==="p-method") pub.method=el.value;
     const errFld={"p-code":"f-code","p-sdate":"f-sdate","p-stime":"f-stime","p-title":"f-title","p-company":"f-company","p-phone":"f-pphone","p-email":"f-pemail"}[el.id]; if(errFld) setErr(errFld,"");
     updatePreview();});
@@ -555,7 +570,7 @@ function bindPublish(){
     pub.paying=true; render();
     setTimeout(()=>{
       const pj=previewJob(), free=codeOk();
-      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,maxApps:pub.plan==="essentiel"?SILVER_MAX:0,
+      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,maxApps:pub.plan==="extra"?0:pub.maxApps,
         desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:points(pub.tasks),profile:points(pub.profile),phoneEmp:pub.phone});
       if(pub.cityChoice===CITY_OTHER && !PROV[j.city]) PROV[j.city]=pub.cityProv;
       jobs.push(j); pub.paying=false; pub.done=j; pub.lastItw=pub.interview;
@@ -566,9 +581,9 @@ function bindPublish(){
 }
 
 /* ---------- Pricing ---------- */
-const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (épinglée en tête de liste les 7 premiers jours). L'Annonce Bronze, pour les urgences, expire automatiquement après 72 h."],
- ["Combien coûte une annonce ?","Annonce Bronze (urgence 72 h) 49 € HTVA, Annonce Silver 89 € HTVA (jusqu'à 20 candidatures reçues par e-mail, garantie), Annonce Gold 149 € HTVA (badge Gold, candidatures illimitées, garantie). TVA 21 % en sus."],
- ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un ce soir ou ce week-end : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 72 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
+const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (en tête du site les 7 premiers jours). L'Annonce Bronze, pour les shifts urgents, reste 24 h en ligne."],
+ ["Combien coûte une annonce ?","Bronze 29 € HTVA (24 h en ligne, shift urgent, contact par WhatsApp), Silver 59 € HTVA (14 jours, candidatures par e-mail, offre partagée sur nos réseaux, garantie), Gold 99 € HTVA (30 jours dont 7 en tête du site, badge Gold et encadré doré, offre partagée sur nos réseaux, garantie). TVA 21 % en sus."],
+ ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un en urgence, aujourd'hui ou demain : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent, reste 24 h en ligne et les candidats vous contactent directement par WhatsApp. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
  ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
  ["Comment fonctionne l'option Shortlist ?",`${ITW_TXT}, avec un compte rendu pour chacun. ${ITW} € HTVA par annonce. ${REG_NOTE}`],
  ["Les candidats doivent-ils créer un compte ?","Non. Ils postulent en 30 secondes avec prénom, téléphone, statut et commune, ou via WhatsApp pour les annonces urgentes. C'est gratuit pour eux."],
@@ -581,13 +596,13 @@ function viewPricing(){
     <div class="amount">${FREE?`0 € <small>au lieu de ${p.price} € HTVA</small>`:`${p.price} € <small>HTVA</small>`}</div><ul>${extra.map(x=>`<li>${x}</li>`).join("")}</ul>
     <a class="btn ${hot?"btn-primary":"btn-ghost"} btn-block" href="#publier" data-plan="${k}">${FREE?"Publier gratuitement":t("choose")}</a></div>`;};
   return `<div class="wrap page">
-    <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
+    <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche."}</p></div>
     <div class="price-grid">
-      ${card("extra",false,["Pour un shift ce soir / ce week-end","Date et horaire du shift","Badge Urgent","Contact direct par WhatsApp","Expire automatiquement après 72 h"])}
-      ${card("essentiel",true,["14 jours en ligne","Jusqu'à 20 candidatures","Candidatures reçues par e-mail","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
-      ${card("boost",false,["30 jours en ligne","7 jours en tête de liste","Badge Gold","Contour doré, repérée au premier coup d'œil","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
+      ${card("extra",false,["24 h en ligne","Idéale pour un shift urgent","Date et horaire du shift affichés","Badge Urgent","Les candidats vous contactent directement par WhatsApp"])}
+      ${card("essentiel",true,["14 jours en ligne","Idéale pour un saisonnier, un étudiant, un CDD","Candidatures par e-mail","20 candidatures maximum (réglable)","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","7 jours en tête du site","Idéale pour recruter un CDI","Candidatures illimitées (réglable)","Badge Gold et encadré doré","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
     </div>
-    <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement de 10 jours.</span></div>
+    <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement.</span></div>
     ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>
       <h2 id="svcT">Pas le temps de trier ? On interviewe pour vous.</h2>
       <p style="opacity:.9">${ITW_TXT}.</p>
@@ -701,7 +716,7 @@ const DB_PLAN={bronze:"extra",silver:"essentiel",gold:"boost"};
 function fromDb(r){const f=DB_PLAN[r.formule]?r.formule:"silver", e=r.etablissements||{};
   return {id:r.id,db:true,plan:DB_PLAN[f],extra72:f==="bronze",boost:f==="gold",title:r.titre,cat:r.categorie,company:e.nom||"",logo:e.logo_url||"",city:r.ville,
     contract:r.contrat,schedule:r.horaire||"",pay:r.salaire||"",unit:r.unite||"",at:Date.parse(r.publiee_le)||Date.now(),urgent:r.urgence||"",
-    tips:!!r.pourboires,housing:!!r.logement,perk:(r.avantages||[])[0]||"",desc:r.description||"",tasks:r.missions||[],profile:r.profil||[]};}
+    tips:!!r.pourboires,housing:!!r.logement,maxApps:r.max_candidatures==null?undefined:r.max_candidatures,appsCount:r.nb_candidatures||0,perk:(r.avantages||[])[0]||"",desc:r.description||"",tasks:r.missions||[],profile:r.profil||[]};}
 if(window.HC_DB) HC_DB.offres().then(rows=>{ if(!rows.length) return;
   const known=new Set(jobs.map(j=>String(j.id)));
   rows.map(fromDb).filter(j=>!known.has(j.id)).forEach(j=>jobs.push(j));

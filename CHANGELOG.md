@@ -2,11 +2,25 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.10.0] - à venir
+
+### Modifié
+- Nouveaux tarifs : Bronze 29 € (24 h en ligne, shift urgent, les candidats contactent directement par WhatsApp), Silver 59 € (14 jours, idéale pour un saisonnier, un étudiant, un CDD, candidatures par e-mail, offre partagée sur les réseaux), Gold 99 € (idéale pour un CDI, 30 jours dont 7 en tête du site, badge Gold et encadré doré pendant toute la durée, offre partagée sur les réseaux). Noms des formules raccourcis : Bronze, Silver, Gold.
+
+### Ajouté
+- Limite de candidatures réglable par l'employeur : Silver 20 maximum (5, 10, 15 ou 20), Gold illimitée par défaut (ou 5, 10, 20, 50). Bronze reste illimitée.
+- Une offre qui atteint sa limite affiche « Complet », est floutée et ne peut plus être ouverte ni recevoir de candidature, sur le site et dans l'app.
+- Base de données : 3e script `supabase/migrations/20270101000000_limite_candidatures.sql` (limite par offre et compteur de candidatures), testé.
+
+## [0.9.5] - 2027-01-01
+
+### Modifié
+- Tarifs : les cartes se soulèvent au survol et les boutons « Choisir » ont le même effet que « Postuler » (ils montent au survol, s'enfoncent au clic). Les trois boutons sont alignés en bas des cartes.
+
 ## [0.9.4] - 2027-01-01
 
 ### Modifié
 - Dépôt GitHub renommé `GoHoreca` : nouvelles adresses du site (julien-fdz.github.io/GoHoreca/), de l'app et de la page de suivi. Dernières mentions de l'ancien nom retirées.
-
 ## [0.9.3] - 2027-01-01
 
 ### Ajouté

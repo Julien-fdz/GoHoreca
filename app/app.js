@@ -3,7 +3,7 @@
    Offres triées de la plus récente à la plus ancienne, sauf les annonces Gold
    de moins de 7 jours, affichées « À la une » en haut. Aucune recherche.
    Mêmes règles que le site selon la formule :
-   Bronze = urgence 72 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, badge et contour dorés. */
+   Bronze = shift urgent 24 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, badge Gold et encadré doré. */
 (function () {
   "use strict";
 
@@ -13,7 +13,7 @@
   var H = 3600 * 1000;
   var STABLE = ["CDI", "CDD"];
   var TAB_KEY = "gohoreca_onglet";
-  var DUREE_H = { bronze: 72, silver: 14 * 24, gold: 30 * 24 };
+  var DUREE_H = { bronze: 24, silver: 14 * 24, gold: 30 * 24 };
   var GOLD_TOP_H = 7 * 24;
 
   var list = document.getElementById("liste");
@@ -107,6 +107,10 @@
   var WA_ICON ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 
   function card(o) {
+    if (o.complet) {
+      return '<article class="job is-full" aria-label="Offre complète"><div class="full-veil" aria-hidden="true"><h2>' + esc(o.titre) + '</h2><p class="co">' + esc(o.etablissement) + " · " + esc(o.ville) + '</p></div>' +
+        '<div class="full-msg"><span class="tag full">Complet</span><p>Cette offre a reçu toutes les candidatures prévues.</p></div></article>';
+    }
     var extra = groupOf(o) === "extras";
     var urgent = !!o.urgence;
     var f = formule(o);
@@ -192,7 +196,12 @@
       horaire: HORAIRES[r.horaire] || r.horaire || "", salaire: r.salaire || "", unite: r.unite || "",
       urgence: r.urgence ? (URGENCES[r.urgence] || r.urgence) : "", debut: r.debut || "",
       description: r.description || "", missions: r.missions || [], profil: r.profil || [], avantages: r.avantages || [],
-      formule: r.formule, whatsapp: r.whatsapp || "", publiee_le: r.publiee_le
+      formule: r.formule, whatsapp: r.whatsapp || "", publiee_le: r.publiee_le,
+      complet: (function () {
+        if (r.formule === "bronze" || r.nb_candidatures == null) return false;
+        var lim = r.max_candidatures != null ? r.max_candidatures : (r.formule === "silver" ? 20 : 0);
+        return lim > 0 && r.nb_candidatures >= lim;
+      })()
     };
   }
   function dbOffres() {
