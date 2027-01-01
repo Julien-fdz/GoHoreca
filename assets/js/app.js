@@ -118,7 +118,7 @@ const ICON = {
 };
 function badges(j,full){
   let b="";
-  if(boosted(j)) b+=`<span class="tag b-boost">★ Gold</span>`;
+  if(j.boost) b+=`<span class="tag b-boost">★ Gold</span>`;
   if(j.urgent) b+=`<span class="tag b-urgent">${esc(urgentLabel(j.urgent,j))}</span>`;
   if(isNew(j)) b+=`<span class="tag b-new">Nouveau</span>`;
   if(j.housing) b+=`<span class="tag b-house">Logement possible</span>`;
@@ -155,7 +155,7 @@ function matches(j){
 const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function jobCard(j,preview){
   const apply = preview ? `<span class="apply-btn">${t("apply")}</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply")}</a>`;
-  return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">${boosted(j)?`<div class="une">★ À la une</div>`:""}
+  return `<li><article class="job${j.boost?" boost":""}" data-testid="job">
     <div class="job-top">${avatar(j)}
       <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p>
         <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div></div>
@@ -348,9 +348,9 @@ function bindApply(j){
 }
 
 /* ---------- Publish ---------- */
-const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:29,desc:"Pour un shift urgent, aujourd'hui ou demain. Badge Urgent, l'annonce expire automatiquement après 24 h."},
-  essentiel:{name:"Annonce Silver",price:59,desc:"2 semaines en ligne, candidatures reçues par e-mail (jusqu'à 20). Idéale pour recruter en CDI ou CDD. Garantie Go!Horeca."},
-  boost:{name:"Annonce Gold",price:99,desc:"30 jours en ligne, bannière « À la une » en haut de la liste, badge Gold, sélection de candidats personnalisée, candidatures illimitées, garantie Go!Horeca."}};
+const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:29,desc:"24 h en ligne pour un shift urgent. Badge Urgent, les candidats vous contactent directement par WhatsApp."},
+  essentiel:{name:"Annonce Silver",price:59,desc:"14 jours en ligne, candidatures reçues par e-mail (jusqu'à 20), offre partagée sur les réseaux Go!Horeca. Garantie Go!Horeca."},
+  boost:{name:"Annonce Gold",price:99,desc:"30 jours en ligne dont 7 jours en tête du site, badge Gold et encadré doré, candidatures illimitées, partage sur les réseaux Go!Horeca, sélection de candidats qualifiés. Garantie Go!Horeca."}};
 const SILVER_MAX = 20;
 /* WhatsApp réservé à l'Annonce Bronze (urgence). */
 const waOk = j => j.plan==="extra";
@@ -423,7 +423,7 @@ function refreshLogo(){ const p=$("#logoPrev"); if(p) p.innerHTML=avatar({logo:p
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
-    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est en bannière « À la une » pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 24 h.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
+    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est en ligne pour 30 jours, en tête du site pendant ${BOOST_DAYS} jours, avec le badge Gold et son encadré doré.`:j.extra72?`est en ligne pour 24 h avec le badge Urgent.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
     <div class="actions"><a class="btn btn-primary" href="#offres">Voir dans la liste</a><a class="btn btn-ghost" href="#employeur">${t("my_title")}</a><button class="btn btn-ghost" type="button" id="pubAgain">Publier une autre offre</button></div></div></div>`;}
   const s=pub.step, pct=Math.round(s/3*100);
   let body="";
@@ -566,9 +566,9 @@ function bindPublish(){
 }
 
 /* ---------- Pricing ---------- */
-const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (en bannière « À la une » les 7 premiers jours). L'Annonce Bronze, pour les shifts urgents, expire automatiquement après 24 h."],
- ["Combien coûte une annonce ?","Annonce Bronze (shift urgent, 24 h) 29 € HTVA, Annonce Silver 59 € HTVA (2 semaines, candidatures par e-mail, garantie), Annonce Gold 99 € HTVA (bannière « À la une », badge Gold, sélection de candidats personnalisée, garantie). TVA 21 % en sus."],
- ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un en urgence, aujourd'hui ou demain : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 24 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
+const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (en tête du site les 7 premiers jours). L'Annonce Bronze, pour les shifts urgents, reste 24 h en ligne."],
+ ["Combien coûte une annonce ?","Annonce Bronze (shift urgent, 24 h, contact WhatsApp) 29 € HTVA, Annonce Silver 59 € HTVA (14 jours, candidatures par e-mail, partage sur nos réseaux, garantie), Annonce Gold 99 € HTVA (30 jours dont 7 en tête du site, badge Gold et encadré, candidatures illimitées, partage sur nos réseaux, sélection de candidats qualifiés, garantie). TVA 21 % en sus."],
+ ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un en urgence, aujourd'hui ou demain : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent, reste 24 h en ligne et les candidats vous contactent directement par WhatsApp. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
  ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
  ["Comment fonctionne l'option Shortlist ?",`${ITW_TXT}, avec un compte rendu pour chacun. ${ITW} € HTVA par annonce. ${REG_NOTE}`],
  ["Les candidats doivent-ils créer un compte ?","Non. Ils postulent en 30 secondes avec prénom, téléphone, statut et commune, ou via WhatsApp pour les annonces urgentes. C'est gratuit pour eux."],
@@ -583,9 +583,9 @@ function viewPricing(){
   return `<div class="wrap page">
     <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
     <div class="price-grid">
-      ${card("extra",false,["Pour un shift urgent, aujourd'hui ou demain","Date et horaire du shift","Badge Urgent","Contact direct par WhatsApp","Expire automatiquement après 24 h"])}
-      ${card("essentiel",true,["2 semaines en ligne","Candidatures reçues par e-mail","Jusqu'à 20 candidatures","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
-      ${card("boost",false,["30 jours en ligne","Bannière « À la une » en haut de la liste","Badge Gold","Sélection de candidats personnalisée","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
+      ${card("extra",false,["24 h en ligne","Pour un shift urgent, aujourd'hui ou demain","Date et horaire du shift","Badge Urgent","Les candidats vous contactent directement par WhatsApp"])}
+      ${card("essentiel",true,["14 jours en ligne","Candidatures reçues par e-mail (jusqu'à 20)","Offre partagée sur les réseaux "+BRAND,"Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","7 jours en tête du site","Badge Gold et encadré doré","Candidatures illimitées","Partage sur les réseaux "+BRAND,"Sélection de candidats qualifiés","Garantie "+BRAND+" incluse"])}
     </div>
     <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement de 10 jours.</span></div>
     ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>

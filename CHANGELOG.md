@@ -5,7 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [0.10.0] - à venir
 
 ### Modifié
-- Nouveaux tarifs : Bronze 29 € (shift urgent, l'annonce expire après 24 h), Silver 59 € (2 semaines, candidatures par e-mail), Gold 99 € (bannière « À la une », badge Gold, sélection de candidats personnalisée). Le contour doré des annonces Gold est supprimé, remplacé par la bannière.
+- Nouveaux tarifs : Bronze 29 € (24 h en ligne, shift urgent, les candidats contactent directement par WhatsApp), Silver 59 € (14 jours, candidatures par e-mail, partage sur les réseaux Go!Horeca), Gold 99 € (30 jours dont 7 en tête du site, badge Gold et encadré doré pendant toute la durée, candidatures illimitées, partage sur les réseaux, sélection de candidats qualifiés).
 
 ## [0.9.5] - 2027-01-01
 

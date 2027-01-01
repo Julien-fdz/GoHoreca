@@ -3,7 +3,7 @@
    Offres triées de la plus récente à la plus ancienne, sauf les annonces Gold
    de moins de 7 jours, affichées « À la une » en haut. Aucune recherche.
    Mêmes règles que le site selon la formule :
-   Bronze = shift urgent 24 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, bannière « À la une » et badge Gold. */
+   Bronze = shift urgent 24 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, badge Gold et encadré doré. */
 (function () {
   "use strict";
 
