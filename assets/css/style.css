@@ -542,3 +542,4 @@ body{margin:0}
 
 /* Tarifs 2027 : annonce Gold avec badge et encadré doré pendant toute sa durée (version 0.10.0) */
 .job.boost{border-color:#C99A1E;box-shadow:0 0 0 1px #C99A1E,var(--shadow)}
+.pcard .amount small{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-left:2px}
