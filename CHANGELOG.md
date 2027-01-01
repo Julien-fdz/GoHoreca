@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.9.5] - 2027-01-01
+
+### Modifié
+- Tarifs : les cartes se soulèvent au survol et les boutons « Choisir » ont le même effet que « Postuler » (ils montent au survol, s'enfoncent au clic). Les trois boutons sont alignés en bas des cartes.
+
 ## [0.9.3] - 2027-01-01
 
 ### Ajouté

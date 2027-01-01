@@ -526,3 +526,16 @@ body{margin:0}
 
 /* Portraits rapprochés : image descendue pour garder la tête entière (version 0.9.2) */
 .hero-slides.fit .hero-main{object-position:center 0%}
+
+/* Tarifs : même effet que « Postuler » sur les cartes et les boutons « Choisir » (version 0.9.5) */
+.pcard{grid-template-rows:auto auto 1fr auto;align-content:stretch;transition:transform .15s,box-shadow .15s,border-color .15s}
+.pcard ul{align-self:start}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.10)}
+.pcard:not(.hot):hover{border-color:#CFCFCF}
+.pcard .btn[data-plan]{min-height:52px;font-size:1.05rem;font-weight:800;border-radius:14px;transition:background-color .12s,transform .12s,box-shadow .12s,border-color .12s,color .12s}
+.pcard .btn-primary[data-plan]{box-shadow:0 4px 14px rgba(224,30,38,.3)}
+.pcard .btn[data-plan]:hover,.pcard .btn[data-plan]:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(224,30,38,.4)}
+.pcard .btn-primary[data-plan]:hover{background:var(--accent-hover)}
+.pcard .btn-ghost[data-plan]:hover,.pcard .btn-ghost[data-plan]:focus-visible{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.pcard .btn[data-plan]:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 6px rgba(224,30,38,.35);filter:brightness(.9)}
+@media (prefers-reduced-motion:reduce){.pcard,.pcard .btn[data-plan]{transition:none}.pcard:hover,.pcard .btn[data-plan]:hover,.pcard .btn[data-plan]:active{transform:none}}
