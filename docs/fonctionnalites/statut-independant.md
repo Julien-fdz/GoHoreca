@@ -28,6 +28,7 @@
 
 ## À savoir
 
+- Pas d'intérim (décision du 1er janvier 2027) : pas de code 78.200 ni d'agrément d'agence de travail intérimaire. Pour tes événements, le personnel que tu gères toi-même reste couvert par le 82.300.
 - Un code NACE décrit l'activité pour les statistiques : il ne donne pas à lui seul le droit d'exercer.
 - Proposer soi-même des candidats aux employeurs (Shortlist, profils proposés) demande en plus un enregistrement d'agence de placement en Wallonie et une déclaration à Bruxelles. La publication d'annonces payantes n'est pas concernée.
 - Import-export hors Union européenne : un numéro EORI (douanes) sera nécessaire. Pour certains produits (alimentaire, boissons), l'AFSCA demande une autorisation.
