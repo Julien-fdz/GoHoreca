@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.9.3] - 2027-01-01
+
+### Ajouté
+- Page de suivi : chaque étape se déplie avec une flèche et affiche sa fiche (tâches, tableaux, notes), par exemple les codes NACE de l'étape « Statut d'indépendant complémentaire ».
+- Étape « Statut d'indépendant complémentaire » avec ses démarches et les codes NACE proposés.
+
 ## [0.9.2] - 2026-12-31
 
 ### Modifié

@@ -56,6 +56,25 @@ summary::-webkit-details-marker{display:none}
 summary span{font-weight:500;color:var(--muted);font-size:.9rem}
 details ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2);font-size:.93rem}
 .muted{color:var(--muted);font-size:.85rem}
+.step-more{border:0}
+.step-more > summary{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:start;padding:0;font-weight:400}
+.step-more > summary:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:8px}
+.chev{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink);transition:transform .2s}
+.step-more[open] .chev{transform:rotate(180deg)}
+.md{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:.9rem;color:var(--ink-2);display:grid;gap:8px}
+.md h4{margin:6px 0 0;font-size:.95rem;color:var(--ink)}
+.md p{margin:0}
+.md ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.md ul.tasks{list-style:none;padding-left:0}
+.md ul.tasks li::before{content:"☐ ";color:var(--muted)}
+.md ul.tasks li.x::before{content:"☑ ";color:var(--sage)}
+.md ul.tasks li.x{color:var(--muted);text-decoration:line-through}
+.md .tbl{overflow-x:auto}
+.md table{border-collapse:collapse;width:100%;font-size:.85rem}
+.md th,.md td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.md th{color:var(--ink)}
+.md code{font-size:.85em;background:var(--surface);padding:1px 4px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
 @media (max-width:560px){.kpis{grid-template-columns:1fr}}
 </style>
 </head>
@@ -110,14 +129,17 @@ details ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2);font-size:.93rem
 
   /* Étapes jusqu'au lancement : chaque étape correspond à une branche et à sa fiche. */
   var STEPS = [
-    { title: "App mobile et nouvelle page d'accueil", text: "Prototype en ligne, offres de démonstration.", done: true },
-    { title: "Identité Go!Horeca", text: "Nouveau nom, logo, couleurs, police Outfit, carrousel de photos et mascottes.", done: true },
+    { title: "App mobile et nouvelle page d'accueil", text: "Prototype en ligne, offres de démonstration.", done: true,
+      more: "- App mobile à deux onglets : Emplois (CDI, CDD) et Extras & urgences\n- Installable sur l'écran d'accueil du téléphone, fonctionne sans réseau\n- Écran « Bienvenue sur Go!Horeca » et effets\n- Site : recherche, filtres, offres à dérouler, formulaire de candidature en 30 secondes" },
+    { title: "Identité Go!Horeca", text: "Nouveau nom, logo, couleurs, police Outfit, photos et mascottes.", done: true,
+      more: "- Logo « Go!Horeca » et icône d'app « o! »\n- Couleurs : blanc, gris perle #F3F3F3, noir #111111, rouge #E01E26\n- Police Outfit\n- Photo d'accueil tirée au hasard, menu posé sur la photo\n- Mascottes « l'équipe des O » : Cuisine, Salle, Service\n\nÀ faire avant le lancement : vérifier le domaine gohoreca.be et la marque (BOIP)." },
     { title: "Statut d'indépendant complémentaire", text: "Rendez-vous au guichet d'entreprises, inscription à la BCE avec les codes NACE (emploi, plateforme, événements, consultance, achat-vente et import-export), TVA.", branch: "main", file: "statut-independant.md" },
-    { title: "Base de données Supabase", text: "Vraies offres, vraies candidatures, comptes employeurs.", pr: 3, branch: "feature/supabase-base-de-donnees", file: "supabase-base-de-donnees.md" },
+    { title: "Base de données Supabase", text: "Vraies offres, vraies candidatures, comptes employeurs.", pr: 3, branch: "main", file: "supabase-base-de-donnees.md" },
     { title: "Dépôt privé et Cloudflare Pages", text: "Protéger le code et publier le site gratuitement depuis un dépôt privé.", pr: 19, branch: "feature/depot-prive-cloudflare", file: "depot-prive-cloudflare.md" },
     { title: "Nom de domaine gohoreca.be", text: "Vérifier la marque, réserver l'adresse définitive et l'e-mail pro.", pr: 4, branch: "feature/nom-de-domaine", file: "nom-de-domaine.md" },
     { title: "Pages légales", text: "Mentions légales, RGPD, conditions générales.", pr: 6, branch: "feature/pages-legales", file: "pages-legales.md" },
-    { title: "Lancement", text: "Ouverture au public, premiers établissements, annonces payantes.", milestone: true },
+    { title: "Lancement", text: "Ouverture au public, premiers établissements, annonces payantes.", milestone: true,
+      more: "- Retirer les offres de démonstration et la mention « prototype »\n- Retirer le `noindex` pour apparaître sur Google\n- Premiers établissements contactés et premières annonces payées" },
     { title: "Paiement des annonces (Mollie)", text: "Annonces Bronze 49 €, Silver 89 € et Gold 149 €, payées en ligne.", pr: 5, branch: "feature/paiement-mollie", file: "paiement-mollie.md" }
   ];
 
@@ -138,6 +160,43 @@ details ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2);font-size:.93rem
     var mine = lines.filter(function (l) { return /^- \[ \] Toi ?:/.test(l); }).map(function (l) { return l.replace(/^- \[ \] Toi ?: ?/, ""); });
     return { total: lines.length, done: done, mine: mine };
   }
+  function inline(t) {
+    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  }
+  /* Petit lecteur de fiche : titres, listes, cases à cocher, tableaux, paragraphes. */
+  function mdToHtml(md) {
+    var out = [], list = null, table = null;
+    function close() {
+      if (list) { out.push("</ul>"); list = null; }
+      if (table) { out.push('<div class="tbl"><table>' + table.join("") + "</table></div>"); table = null; }
+    }
+    md.split("\n").forEach(function (l) {
+      var m;
+      if (/^# /.test(l)) { close(); return; }
+      if ((m = l.match(/^#{2,4} (.*)/))) { close(); out.push("<h4>" + inline(m[1]) + "</h4>"); return; }
+      if ((m = l.match(/^- \[( |x)\] (.*)/))) {
+        if (list !== "tasks") { close(); out.push('<ul class="tasks">'); list = "tasks"; }
+        out.push("<li" + (m[1] === "x" ? ' class="x"' : "") + ">" + inline(m[2]) + "</li>"); return;
+      }
+      if ((m = l.match(/^[-*] (.*)/))) {
+        if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; }
+        out.push("<li>" + inline(m[1]) + "</li>"); return;
+      }
+      if (/^\|/.test(l)) {
+        if (list) { out.push("</ul>"); list = null; }
+        if (/^\|[\s:|-]+\|$/.test(l)) return;
+        var cells = l.replace(/^\||\|$/g, "").split("|").map(function (c) { return inline(c.trim()); });
+        var tag = table ? "td" : "th";
+        if (!table) table = [];
+        table.push("<tr>" + cells.map(function (c) { return "<" + tag + ">" + c + "</" + tag + ">"; }).join("") + "</tr>"); return;
+      }
+      if (!l.trim()) { close(); return; }
+      close(); out.push("<p>" + inline(l) + "</p>");
+    });
+    close();
+    return out.join("");
+  }
   function clean(s) { s = s.replace(/`/g, "").replace(/\*/g, ""); return s.charAt(0).toUpperCase() + s.slice(1); }
 
   var prsP = getJSON(API + "/pulls?state=all&per_page=50").catch(function () { return []; });
@@ -156,11 +215,11 @@ details ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2);font-size:.93rem
   prsP.then(function (prs) {
     var byNum = {}; prs.forEach(function (p) { byNum[p.number] = p; });
     return Promise.all(STEPS.map(function (s) {
-      if (s.done || s.milestone) return Promise.resolve(s);
       var pr = byNum[s.pr];
-      if (pr && pr.merged_at) { s.done = true; return Promise.resolve(s); }
+      if (pr && pr.merged_at) s.done = true;
+      if (!s.branch) return Promise.resolve(s);
       return getText(RAW + s.branch + "/docs/fonctionnalites/" + s.file)
-        .then(function (md) { s.check = parseChecklist(md); return s; })
+        .then(function (md) { s.md = md; if (!s.done) s.check = parseChecklist(md); return s; })
         .catch(function () { return s; });
     }));
   }).then(function (steps) {
@@ -172,7 +231,13 @@ details ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2);font-size:.93rem
       var pct = s.done ? 100 : (s.check && s.check.total ? Math.round(s.check.done / s.check.total * 100) : 0);
       var prog = s.milestone ? "" : '<div class="bar" role="img" aria-label="' + pct + ' % fait"><i style="width:' + pct + '%"></i></div>' +
         (s.check && !s.done ? '<p class="muted">' + s.check.done + " tâche" + (s.check.done > 1 ? "s" : "") + " faite" + (s.check.done > 1 ? "s" : "") + " sur " + s.check.total + (s.pr ? ' · <a href="https://github.com/' + REPO + "/pull/" + s.pr + '">fiche</a>' : "") + "</p>" : "");
-      return '<li class="step ' + state + '"><span class="dot" aria-hidden="true">' + (s.done ? "✓" : i + 1) + "</span><div><h3>" + esc(s.title) + label + "</h3><p>" + esc(s.text) + "</p>" + prog + "</div></li>";
+      var head = "<h3>" + esc(s.title) + label + "</h3><p>" + esc(s.text) + "</p>" + prog;
+      var detail = s.md ? mdToHtml(s.md) : (s.more ? mdToHtml(s.more) : "");
+      var body = detail
+        ? '<details class="step-more"><summary><div>' + head + '</div><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="md">' + detail +
+          (s.branch ? '<p class="muted"><a href="https://github.com/' + REPO + "/blob/" + s.branch + "/docs/fonctionnalites/" + s.file + '">Ouvrir la fiche complète</a></p>' : "") + "</div></details>"
+        : "<div>" + head + "</div>";
+      return '<li class="step ' + state + '"><span class="dot" aria-hidden="true">' + (s.done ? "✓" : i + 1) + "</span>" + body + "</li>";
     }).join("");
 
     var todo = [];
