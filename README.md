@@ -2,13 +2,13 @@
 
 **Le job Horeca, en 30 secondes.** Site d'emploi 100 % Horeca pour la Belgique francophone (Bruxelles et Wallonie).
 
-[![Site en ligne](https://img.shields.io/badge/démo-en_ligne-E01E26)](https://julien-fdz.github.io/HoreCrew/)
-[![Vérifications](https://github.com/Julien-fdz/HoreCrew/actions/workflows/ci.yml/badge.svg)](https://github.com/Julien-fdz/HoreCrew/actions/workflows/ci.yml)
+[![Site en ligne](https://img.shields.io/badge/démo-en_ligne-E01E26)](https://julien-fdz.github.io/GoHoreca/)
+[![Vérifications](https://github.com/Julien-fdz/GoHoreca/actions/workflows/ci.yml/badge.svg)](https://github.com/Julien-fdz/GoHoreca/actions/workflows/ci.yml)
 ![Statut](https://img.shields.io/badge/statut-prototype-8A5A00)
 
-👉 **Démo : https://julien-fdz.github.io/HoreCrew/**
-📱 **App mobile : https://julien-fdz.github.io/HoreCrew/app/** (à ajouter à l'écran d'accueil du téléphone)
-📊 **Suivi du projet : https://julien-fdz.github.io/HoreCrew/suivi/** (étapes, tâches, mises à jour)
+👉 **Démo : https://julien-fdz.github.io/GoHoreca/**
+📱 **App mobile : https://julien-fdz.github.io/GoHoreca/app/** (à ajouter à l'écran d'accueil du téléphone)
+📊 **Suivi du projet : https://julien-fdz.github.io/GoHoreca/suivi/** (étapes, tâches, mises à jour)
 
 > **Prototype de démonstration.** Les offres, les établissements et les paiements sont fictifs. Rien n'est enregistré : tout disparaît quand on recharge la page. Le site est volontairement exclu des moteurs de recherche (`noindex`).
 
@@ -46,7 +46,7 @@
 ## Structure du dépôt
 
 ```
-HoreCrew/
+GoHoreca/
 ├── index.html              Page unique de l'application
 ├── 404.html                Page d'erreur personnalisée
 ├── robots.txt              Exclusion des moteurs de recherche (démo)

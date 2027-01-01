@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.9.4] - 2027-01-01
+
+### Modifié
+- Dépôt GitHub renommé `GoHoreca` : nouvelles adresses du site (julien-fdz.github.io/GoHoreca/), de l'app et de la page de suivi. Dernières mentions de l'ancien nom retirées.
+
 ## [0.9.3] - 2027-01-01
 
 ### Ajouté
