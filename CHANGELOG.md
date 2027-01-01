@@ -5,7 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [0.10.0] - à venir
 
 ### Modifié
-- Nouveaux tarifs : Bronze 29 € (24 h en ligne, shift urgent, les candidats contactent directement par WhatsApp), Silver 59 € (14 jours, idéale pour un saisonnier, un étudiant, un CDD, candidatures par e-mail, offre partagée sur les réseaux), Gold 99 € (idéale pour un CDI, 30 jours dont 7 en tête du site, candidats vérifiés, badge Gold et encadré doré pendant toute la durée, offre partagée sur les réseaux). Noms des formules raccourcis : Bronze, Silver, Gold.
+- Nouveaux tarifs : Bronze 29 € (24 h en ligne, shift urgent, les candidats contactent directement par WhatsApp), Silver 59 € (14 jours, idéale pour un saisonnier, un étudiant, un CDD, candidatures par e-mail, offre partagée sur les réseaux), Gold 99 € (idéale pour un CDI, 30 jours dont 7 en tête du site, badge Gold et encadré doré pendant toute la durée, offre partagée sur les réseaux). Noms des formules raccourcis : Bronze, Silver, Gold.
 
 ## [0.9.5] - 2027-01-01
 

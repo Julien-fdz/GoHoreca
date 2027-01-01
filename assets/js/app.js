@@ -350,7 +350,7 @@ function bindApply(j){
 /* ---------- Publish ---------- */
 const PLANS = {extra:{name:"Bronze",tag:"urgence",price:29,desc:"24 h en ligne pour un shift urgent. Badge Urgent, les candidats vous contactent directement par WhatsApp."},
   essentiel:{name:"Silver",price:59,desc:"14 jours en ligne, idéale pour un saisonnier, un étudiant, un CDD. Candidatures par e-mail, offre partagée sur les réseaux. Garantie Go!Horeca."},
-  boost:{name:"Gold",price:99,desc:"30 jours en ligne dont 7 jours en tête du site, idéale pour recruter un CDI. Candidats vérifiés, badge Gold et encadré doré, offre partagée sur les réseaux. Garantie Go!Horeca."}};
+  boost:{name:"Gold",price:99,desc:"30 jours en ligne dont 7 jours en tête du site, idéale pour recruter un CDI. Badge Gold et encadré doré, offre partagée sur les réseaux. Garantie Go!Horeca."}};
 const SILVER_MAX = 20;
 /* WhatsApp réservé à l'Annonce Bronze (urgence). */
 const waOk = j => j.plan==="extra";
@@ -567,7 +567,7 @@ function bindPublish(){
 
 /* ---------- Pricing ---------- */
 const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (en tête du site les 7 premiers jours). L'Annonce Bronze, pour les shifts urgents, reste 24 h en ligne."],
- ["Combien coûte une annonce ?","Bronze 29 € HTVA (24 h en ligne, shift urgent, contact par WhatsApp), Silver 59 € HTVA (14 jours, candidatures par e-mail, offre partagée sur nos réseaux, garantie), Gold 99 € HTVA (30 jours dont 7 en tête du site, candidats vérifiés, badge Gold et encadré doré, offre partagée sur nos réseaux, garantie). TVA 21 % en sus."],
+ ["Combien coûte une annonce ?","Bronze 29 € HTVA (24 h en ligne, shift urgent, contact par WhatsApp), Silver 59 € HTVA (14 jours, candidatures par e-mail, offre partagée sur nos réseaux, garantie), Gold 99 € HTVA (30 jours dont 7 en tête du site, badge Gold et encadré doré, offre partagée sur nos réseaux, garantie). TVA 21 % en sus."],
  ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un en urgence, aujourd'hui ou demain : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent, reste 24 h en ligne et les candidats vous contactent directement par WhatsApp. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
  ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
  ["Comment fonctionne l'option Shortlist ?",`${ITW_TXT}, avec un compte rendu pour chacun. ${ITW} € HTVA par annonce. ${REG_NOTE}`],
@@ -585,7 +585,7 @@ function viewPricing(){
     <div class="price-grid">
       ${card("extra",false,["24 h en ligne","Idéale pour un shift urgent","Date et horaire du shift affichés","Badge Urgent","Les candidats vous contactent directement par WhatsApp"])}
       ${card("essentiel",true,["14 jours en ligne","Idéale pour un saisonnier, un étudiant, un CDD","Candidatures par e-mail","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
-      ${card("boost",false,["30 jours en ligne","7 jours en tête du site","Idéale pour recruter un CDI","Candidats vérifiés","Badge Gold et encadré doré","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","7 jours en tête du site","Idéale pour recruter un CDI","Badge Gold et encadré doré","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
     </div>
     <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement.</span></div>
     ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>
