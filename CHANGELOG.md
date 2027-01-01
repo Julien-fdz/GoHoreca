@@ -2,15 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
-## [0.9.4] - 2027-01-01
+## [0.10.0] - à venir
 
 ### Modifié
-- Dépôt GitHub renommé `GoHoreca` : nouvelles adresses du site (julien-fdz.github.io/GoHoreca/), de l'app et de la page de suivi. Dernières mentions de l'ancien nom retirées.
+- Nouveaux tarifs : Bronze 29 € (shift urgent, l'annonce expire après 24 h), Silver 59 € (2 semaines, candidatures par e-mail), Gold 99 € (bannière « À la une », badge Gold, sélection de candidats personnalisée). Le contour doré des annonces Gold est supprimé, remplacé par la bannière.
+
 ## [0.9.5] - 2027-01-01
 
 ### Modifié
 - Tarifs : les cartes se soulèvent au survol et les boutons « Choisir » ont le même effet que « Postuler » (ils montent au survol, s'enfoncent au clic). Les trois boutons sont alignés en bas des cartes.
 
+## [0.9.4] - 2027-01-01
+
+### Modifié
+- Dépôt GitHub renommé `GoHoreca` : nouvelles adresses du site (julien-fdz.github.io/GoHoreca/), de l'app et de la page de suivi. Dernières mentions de l'ancien nom retirées.
 ## [0.9.3] - 2027-01-01
 
 ### Ajouté

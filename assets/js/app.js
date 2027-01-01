@@ -8,7 +8,7 @@ const I18N = {
     slogan:"Le job Horeca, en 30 secondes.",hero_a:"Quelle tenue vous va",hero_b:"?",
     hero_sub:"Ton job Horeca en 30 secondes. Go!",
     active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
-    urgent_only:"Urgent",x72:"Extra 72 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
+    urgent_only:"Urgent",x72:"Urgent 24 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
     results:"offres",result:"offre",latest:"La carte du jour",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
     apply30:"Postuler en 30 s",apply:"Postuler",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
     emp_t:"Vous cherchez du personnel ?",emp_p:"Votre annonce en ligne en 3 minutes, vue par des milliers de pros de l'Horeca.",
@@ -22,7 +22,7 @@ const I18N = {
     slogan:"De horecajob, in 30 seconden.",hero_a:"Welke outfit past bij jou",hero_b:"?",
     hero_sub:"Jouw horecajob in 30 seconden. Go!",
     active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
-    urgent_only:"Dringend",x72:"Extra 72 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
+    urgent_only:"Dringend",x72:"Dringend 24 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
     results:"vacatures",result:"vacature",latest:"Menu van de dag",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
     apply30:"Solliciteer in 30 s",apply:"Solliciteren",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
     emp_t:"Op zoek naar personeel?",emp_p:"Je vacature online in 3 minuten, gezien door duizenden horecaprofessionals.",
@@ -99,8 +99,8 @@ const isNew = j => Date.now()-j.at < 24*H;
 const URGENCES = [["soir","En soirée"],["semaine","En semaine"],["weekend","Les week-ends"],["saison","Saisonnier"],["depannage","Dépannage"],["asap","Dès que possible"]];
 const URG_TXT = Object.fromEntries(URGENCES.map(([v,l])=>[v,l.toLowerCase()]));
 const urgentLabel = (u,j) => (j&&j.shiftLabel)?"Urgent · "+j.shiftLabel:"Urgent · "+(URG_TXT[u]||"en soirée");
-const X72 = 72*H;
-/* Durée selon la formule : Bronze 72 h, Silver 14 jours, Gold 30 jours. */
+const X72 = 24*H; /* nom historique : l'Annonce Bronze dure désormais 24 h */
+/* Durée selon la formule : Bronze 24 h, Silver 14 jours, Gold 30 jours. */
 const SILVER_DAYS = 14;
 const expiresAt = j => j.extra72 ? j.at+X72 : j.at+(j.days||(j.plan==="essentiel"?SILVER_DAYS:30))*24*H;
 const isLive = j => Date.now() < expiresAt(j);
@@ -155,7 +155,7 @@ function matches(j){
 const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function jobCard(j,preview){
   const apply = preview ? `<span class="apply-btn">${t("apply")}</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply")}</a>`;
-  return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">
+  return `<li><article class="job${boosted(j)?" boost":""}" data-testid="job">${boosted(j)?`<div class="une">★ À la une</div>`:""}
     <div class="job-top">${avatar(j)}
       <div class="job-main"><h3>${preview?esc(j.title):`<a class="job-title" href="#offre-${j.id}">${esc(j.title)}</a>`}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p>
         <div class="meta"><span class="tag">${esc(j.contract)}</span><span class="tag">${SCHEDULES[j.schedule]}</span>${badges(j)}</div></div>
@@ -216,7 +216,7 @@ function viewHome(){
         ${CHIPS.map(([ty,v,l])=>`<button type="button" class="chip" data-chip="${ty}:${v}" aria-pressed="${F.chip===ty+":"+v}">${l}</button>`).join("")}
       </div>
       <ul class="jobs" id="jobList"></ul>
-      <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 89 € HTVA, Annonce Bronze (urgence 72 h) 49 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
+      <div class="emp-banner"><h3>${t("emp_t")}</h3><p>${t("emp_p")} ${FREE?`<b>Publication gratuite ${FREE_LABEL}.</b>`:"Annonce Silver 59 € HTVA, Annonce Bronze (shift urgent, 24 h) 29 €."}</p><a class="btn" href="#publier">${t("cta_post")}</a></div>
       <div class="app-banner"><img src="assets/img/marque/icone.png" alt="" width="96" height="96"><div><h3>${t("app_t")}</h3><p>${t("app_p")}</p></div><a class="btn" href="app/">${t("app_cta")}</a></div>
     </section>
   </div>`;
@@ -348,9 +348,9 @@ function bindApply(j){
 }
 
 /* ---------- Publish ---------- */
-const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:49,desc:"Pour un shift ce soir ou ce week-end. Badge Urgent, l'annonce expire automatiquement après 72 h."},
-  essentiel:{name:"Annonce Silver",price:89,desc:"14 jours en ligne, jusqu'à 20 candidatures reçues par e-mail. Idéale pour recruter en CDI ou CDD. Garantie Go!Horeca."},
-  boost:{name:"Annonce Gold",price:149,desc:"30 jours en ligne + 7 jours en tête de liste, badge et contour dorés, candidatures illimitées, garantie Go!Horeca."}};
+const PLANS = {extra:{name:"Annonce Bronze",tag:"urgence",price:29,desc:"Pour un shift urgent, aujourd'hui ou demain. Badge Urgent, l'annonce expire automatiquement après 24 h."},
+  essentiel:{name:"Annonce Silver",price:59,desc:"2 semaines en ligne, candidatures reçues par e-mail (jusqu'à 20). Idéale pour recruter en CDI ou CDD. Garantie Go!Horeca."},
+  boost:{name:"Annonce Gold",price:99,desc:"30 jours en ligne, bannière « À la une » en haut de la liste, badge Gold, sélection de candidats personnalisée, candidatures illimitées, garantie Go!Horeca."}};
 const SILVER_MAX = 20;
 /* WhatsApp réservé à l'Annonce Bronze (urgence). */
 const waOk = j => j.plan==="extra";
@@ -423,7 +423,7 @@ function refreshLogo(){ const p=$("#logoPrev"); if(p) p.innerHTML=avatar({logo:p
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
-    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est épinglée en tête de liste pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 72 h.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
+    <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est en bannière « À la une » pendant ${BOOST_DAYS} jours, avec le badge Gold.`:j.extra72?`est en ligne avec le badge Urgent et expire automatiquement dans 24 h.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
     <div class="actions"><a class="btn btn-primary" href="#offres">Voir dans la liste</a><a class="btn btn-ghost" href="#employeur">${t("my_title")}</a><button class="btn btn-ghost" type="button" id="pubAgain">Publier une autre offre</button></div></div></div>`;}
   const s=pub.step, pct=Math.round(s/3*100);
   let body="";
@@ -566,9 +566,9 @@ function bindPublish(){
 }
 
 /* ---------- Pricing ---------- */
-const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (épinglée en tête de liste les 7 premiers jours). L'Annonce Bronze, pour les urgences, expire automatiquement après 72 h."],
- ["Combien coûte une annonce ?","Annonce Bronze (urgence 72 h) 49 € HTVA, Annonce Silver 89 € HTVA (jusqu'à 20 candidatures reçues par e-mail, garantie), Annonce Gold 149 € HTVA (badge Gold, candidatures illimitées, garantie). TVA 21 % en sus."],
- ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un ce soir ou ce week-end : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 72 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
+const FAQ=[["Combien de temps mon annonce reste-t-elle en ligne ?","14 jours pour l'Annonce Silver, 30 jours pour l'Annonce Gold (en bannière « À la une » les 7 premiers jours). L'Annonce Bronze, pour les shifts urgents, expire automatiquement après 24 h."],
+ ["Combien coûte une annonce ?","Annonce Bronze (shift urgent, 24 h) 29 € HTVA, Annonce Silver 59 € HTVA (2 semaines, candidatures par e-mail, garantie), Annonce Gold 99 € HTVA (bannière « À la une », badge Gold, sélection de candidats personnalisée, garantie). TVA 21 % en sus."],
+ ["Qu'est-ce que l'Annonce Bronze ?","Pour remplacer quelqu'un en urgence, aujourd'hui ou demain : indiquez la date et l'horaire du shift, l'annonce porte le badge Urgent et disparaît après 24 h. Elle apparaît en tête des offres urgentes, avec un compte à rebours."],
  ["Quelle est la Garantie "+BRAND+" ?","Si votre annonce Silver ou Gold ne reçoit aucune candidature pendant sa durée, elle est prolongée gratuitement de 10 jours, sans démarche de votre part."],
  ["Comment fonctionne l'option Shortlist ?",`${ITW_TXT}, avec un compte rendu pour chacun. ${ITW} € HTVA par annonce. ${REG_NOTE}`],
  ["Les candidats doivent-ils créer un compte ?","Non. Ils postulent en 30 secondes avec prénom, téléphone, statut et commune, ou via WhatsApp pour les annonces urgentes. C'est gratuit pour eux."],
@@ -583,9 +583,9 @@ function viewPricing(){
   return `<div class="wrap page">
     <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche. Prix HTVA, TVA 21 % en sus."}</p></div>
     <div class="price-grid">
-      ${card("extra",false,["Pour un shift ce soir / ce week-end","Date et horaire du shift","Badge Urgent","Contact direct par WhatsApp","Expire automatiquement après 72 h"])}
-      ${card("essentiel",true,["14 jours en ligne","Jusqu'à 20 candidatures","Candidatures reçues par e-mail","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
-      ${card("boost",false,["30 jours en ligne","7 jours en tête de liste","Badge Gold","Contour doré, repérée au premier coup d'œil","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
+      ${card("extra",false,["Pour un shift urgent, aujourd'hui ou demain","Date et horaire du shift","Badge Urgent","Contact direct par WhatsApp","Expire automatiquement après 24 h"])}
+      ${card("essentiel",true,["2 semaines en ligne","Candidatures reçues par e-mail","Jusqu'à 20 candidatures","Idéale pour recruter en CDI ou CDD","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","Bannière « À la une » en haut de la liste","Badge Gold","Sélection de candidats personnalisée","Candidatures illimitées","Garantie "+BRAND+" incluse"])}
     </div>
     <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement de 10 jours.</span></div>
     ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>

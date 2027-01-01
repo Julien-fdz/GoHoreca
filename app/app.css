@@ -178,3 +178,6 @@ a { color: var(--accent); }
   .btn-apply::after, .tag.gold::after { animation: none; display: none; }
   .btn:active, .tab:active { transform: none; }
 }
+
+/* Tarifs 2027 : plus de contour doré sur les annonces Gold */
+.job.is-gold { border-color: var(--line); box-shadow: none; }

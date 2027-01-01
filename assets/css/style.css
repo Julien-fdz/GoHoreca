@@ -539,3 +539,7 @@ body{margin:0}
 .pcard .btn-ghost[data-plan]:hover,.pcard .btn-ghost[data-plan]:focus-visible{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
 .pcard .btn[data-plan]:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 6px rgba(224,30,38,.35);filter:brightness(.9)}
 @media (prefers-reduced-motion:reduce){.pcard,.pcard .btn[data-plan]{transition:none}.pcard:hover,.pcard .btn[data-plan]:hover,.pcard .btn[data-plan]:active{transform:none}}
+
+/* Nouveaux tarifs 2027 : bannière « À la une » pour Gold, sans contour doré (version 0.10.0) */
+.job.boost{border-color:var(--line);box-shadow:var(--shadow)}
+.job .une{margin:-16px -16px 14px;padding:8px 16px;border-radius:19px 19px 0 0;background:#111111;color:#FFFFFF;font-weight:800;font-size:.9rem;letter-spacing:.02em}

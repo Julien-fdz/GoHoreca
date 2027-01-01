@@ -3,7 +3,7 @@
    Offres triées de la plus récente à la plus ancienne, sauf les annonces Gold
    de moins de 7 jours, affichées « À la une » en haut. Aucune recherche.
    Mêmes règles que le site selon la formule :
-   Bronze = urgence 72 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, badge et contour dorés. */
+   Bronze = shift urgent 24 h + WhatsApp · Silver = 14 jours · Gold = 30 jours, bannière « À la une » et badge Gold. */
 (function () {
   "use strict";
 
@@ -13,7 +13,7 @@
   var H = 3600 * 1000;
   var STABLE = ["CDI", "CDD"];
   var TAB_KEY = "gohoreca_onglet";
-  var DUREE_H = { bronze: 72, silver: 14 * 24, gold: 30 * 24 };
+  var DUREE_H = { bronze: 24, silver: 14 * 24, gold: 30 * 24 };
   var GOLD_TOP_H = 7 * 24;
 
   var list = document.getElementById("liste");
