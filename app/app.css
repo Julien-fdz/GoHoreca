@@ -179,3 +179,10 @@ a { color: var(--accent); }
   .btn:active, .tab:active { transform: none; }
 }
 
+
+/* Offre complète : floutée avec « Complet » (v0.10.0) */
+.job.is-full { position: relative; overflow: hidden; min-height: 120px; }
+.job.is-full .full-veil { filter: blur(5px); opacity: .5; pointer-events: none; user-select: none; }
+.job.is-full .full-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px; }
+.job.is-full .full-msg p { margin: 0; font-weight: 600; }
+.tag.full { background: #111111; color: #FFFFFF; }

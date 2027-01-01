@@ -544,3 +544,11 @@ body{margin:0}
 .job.boost{border-color:#C99A1E;box-shadow:0 0 0 1px #C99A1E,var(--shadow)}
 .pcard .amount small{font-size:.62rem;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-left:2px}
 .pcard .plan-tag{font-size:.75rem}
+
+/* Offre complète : floutée, avec le badge « Complet » (version 0.10.0) */
+.job.full{cursor:default;overflow:hidden;min-height:150px}
+.job.full .full-veil{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}
+.job.full .full-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.job.full .full-msg p{margin:0;font-weight:600;color:var(--ink)}
+.b-full{background:#111111;color:#FFFFFF;font-size:.95rem;padding:6px 14px}
+.job.full .full-veil .apply-btn{background:#CFCFCF;box-shadow:none}

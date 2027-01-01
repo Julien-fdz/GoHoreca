@@ -51,7 +51,7 @@ const jobs = [
   desc:"Brasserie de 90 couverts à Ixelles, cuisine belge de saison. Nous renforçons la brigade dès cette semaine.",tasks:["Tenir le poste chaud (garnitures, sauces)","Mise en place et respect HACCP","Épauler le sous-chef pendant le coup de feu"],profile:["2 ans d'expérience en brasserie","Français ou néerlandais","Disponible 5 jours sur 7, 2 dimanches par mois"]},
  {id:2,plan:"extra",title:"Serveur·euse extra",cat:"salle",company:"Zoute Beach Club",city:"Knokke",contract:"Extra",schedule:"weekend",pay:"16,50 €",unit:"brut / heure",at:NOW-9*H,urgent:"weekend",tips:true,housing:true,extra72:true,
   desc:"Terrasse sur la plage, 140 places. Renfort pour samedi et dimanche, avec possibilité de prolonger toute la saison.",tasks:["Service en terrasse","Prise de commande sur tablette","Encaissement"],profile:["Expérience en service","Néerlandais apprécié","Bonne résistance au rythme"]},
- {id:3,plan:"essentiel",title:"Commis de cuisine",cat:"cuisine",company:"Le Comptoir de la Batte",city:"Liège",contract:"CDD",schedule:"continu",pay:"2 210 €",unit:"brut / mois",at:NOW-20*H,mine:true,
+ {id:3,plan:"essentiel",maxApps:1,title:"Commis de cuisine",cat:"cuisine",company:"Le Comptoir de la Batte",city:"Liège",contract:"CDD",schedule:"continu",pay:"2 210 €",unit:"brut / mois",at:NOW-20*H,mine:true,
   desc:"Bistrot du marché de la Batte. CDD de 6 mois avec perspective de CDI.",tasks:["Préparations froides et desserts","Plonge batterie en fin de service","Réception des marchandises"],profile:["Débutant motivé accepté","Formation hôtelière appréciée"]},
  {id:4,plan:"essentiel",title:"Barman / Barmaid",cat:"bar",company:"De Ketel",city:"Gand",contract:"Flexi-job",schedule:"soir",pay:"14,80 €",unit:"net / heure",at:NOW-30*H,tips:true,
   desc:"Bar à cocktails près du Korenmarkt. 3 à 4 soirs par semaine en flexi-job.",tasks:["Cocktails classiques et signature","Gestion de la caisse","Ouverture et fermeture du bar"],profile:["1 an de bar minimum","Néerlandais et anglais"]},
@@ -154,6 +154,10 @@ function matches(j){
    preview = aperçu du formulaire : descriptif ouvert, sans liens. */
 const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function jobCard(j,preview){
+  if(!preview && isFull(j)) return `<li><article class="job full" data-testid="job" aria-label="Offre complète">
+    <div class="full-veil" aria-hidden="true"><div class="job-top">${avatar(j)}<div class="job-main"><h3>${esc(j.title)}</h3><p class="co">${esc(j.company)} · ${esc(j.city)}</p></div><div class="pay">${esc(j.pay)}</div></div><span class="apply-btn">${t("apply")}</span></div>
+    <div class="full-msg"><span class="tag b-full">Complet</span><p>Cette offre a reçu toutes les candidatures prévues.</p></div>
+    </article></li>`;
   const apply = preview ? `<span class="apply-btn">${t("apply")}</span>` : `<a class="apply-btn" href="#postuler-${j.id}">${t("apply")}</a>`;
   return `<li><article class="job${j.boost?" boost":""}" data-testid="job">
     <div class="job-top">${avatar(j)}
@@ -244,6 +248,7 @@ function bindHome(){
 function waLink(j){return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Bonjour, je souhaite postuler pour "${j.title}" chez ${j.company} (${j.city}), vu sur ${BRAND}.`)}`;}
 
 function viewDetail(j){
+  if(j&&isLive(j)&&isFull(j)) return `<div class="wrap page"><div class="empty"><p>Cette offre est complète : elle a reçu toutes les candidatures prévues.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   if(!j||!isLive(j)) return `<div class="wrap page"><div class="empty"><p>${j?"Cette offre a expiré.":"Cette offre n'existe plus."}</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const ctas=`<a class="btn btn-primary btn-block" href="#postuler-${j.id}">${t("apply30")}</a>
     ${waOk(j)?`<a class="btn btn-wa btn-block" href="${waLink(j)}" target="_blank" rel="noopener">${ICON.wa} ${t("apply_wa")}</a>`:""}`;
@@ -280,8 +285,7 @@ function seg(name,opts,type="radio",checked){return `<div class="seg">${opts.map
 const drafts={};
 function viewApply(j){
   if(!j) return viewDetail(null);
-  const max=j.maxApps||(j.plan==="essentiel"?SILVER_MAX:0);
-  if(max && applications.filter(a=>a.jobId===j.id).length>=max) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
+  if(isFull(j)) return `<div class="wrap page"><div class="empty"><p>Cette offre a reçu le nombre maximum de candidatures.</p><a class="btn btn-primary" href="#offres">${t("back")}</a></div></div>`;
   const d=drafts[j.id]||{exp:"1–2 ans",avail:"Immédiate",langs:["FR"]};
   return `<div class="wrap page" style="max-width:640px">
     <a class="back" href="#offre-${j.id}">${ICON.back} ${esc(j.title)}</a>
@@ -308,7 +312,7 @@ function viewApply(j){
 }
 function setErr(id,msg){const f=$("#"+id); if(!f) return; f.classList.toggle("err",!!msg); const old=f.querySelector(".errmsg"); if(old) old.remove(); if(msg) f.insertAdjacentHTML("beforeend",`<span class="errmsg" role="alert">${esc(msg)}</span>`);}
 function bindApply(j){
-  if(!j) return;
+  if(!j || !$("#applyForm")) return; /* offre complète : pas de formulaire */
   $("#a-phone").addEventListener("input",e=>limitPhone(e.target));
   $("#applyForm").addEventListener("input",e=>{const fd=new FormData(e.currentTarget);
     drafts[j.id]={statut:fd.get("statut"),commune:$("#a-commune").value,name:$("#a-name").value,phone:$("#a-phone").value,email:$("#a-email").value,exp:fd.get("exp"),avail:fd.get("avail"),langs:fd.getAll("langs"),gdpr:$("#a-gdpr").checked};});
@@ -352,6 +356,12 @@ const PLANS = {extra:{name:"Bronze",tag:"urgence",price:29,desc:"24 h en ligne p
   essentiel:{name:"Silver",price:59,desc:"14 jours en ligne, idéale pour un saisonnier, un étudiant, un CDD. Candidatures par e-mail, offre partagée sur les réseaux. Garantie Go!Horeca."},
   boost:{name:"Gold",price:99,desc:"30 jours en ligne dont 7 jours en tête du site, idéale pour recruter un CDI. Badge Gold et encadré doré, offre partagée sur les réseaux. Garantie Go!Horeca."}};
 const SILVER_MAX = 20;
+/* Limite de candidatures : Bronze illimitée (24 h), Silver 20 maximum (réglable plus bas), Gold illimitée (réglable). 0 = illimitée. */
+const MAX_CHOICES = {essentiel:[5,10,15,20], boost:[5,10,20,50,0]};
+const maxOf = j => j.extra72 || j.plan==="extra" ? 0 : (j.maxApps!=null ? j.maxApps : (j.plan==="essentiel"?SILVER_MAX:0));
+const countOf = j => (j.appsCount||0) + applications.filter(a=>a.jobId===j.id).length;
+const isFull = j => { const m=maxOf(j); return m>0 && countOf(j)>=m; };
+const maxLabel = n => n ? `${n} candidatures maximum` : "Candidatures illimitées";
 /* WhatsApp réservé à l'Annonce Bronze (urgence). */
 const waOk = j => j.plan==="extra";
 const planTitle = p => p.name + (p.tag ? ` <small class="plan-tag">${p.tag}</small>` : "");
@@ -395,6 +405,8 @@ function payCheck(){ /* renvoie {pay, err} à partir des champs du formulaire */
 const CITY_OTHER = "__autre";
 const cityName = v => { const t=String(v||"").trim().replace(/\s+/g," "); return t ? t.charAt(0).toUpperCase()+t.slice(1) : ""; };
 function syncCity(){ pub.city = pub.cityChoice===CITY_OTHER ? (cityName(pub.cityOther)||"Votre ville") : pub.cityChoice; }
+function maxOptions(){ const ch=MAX_CHOICES[pub.plan]||[]; if(!ch.includes(pub.maxApps)) pub.maxApps=pub.plan==="essentiel"?SILVER_MAX:0;
+  return ch.map(n=>`<option value="${n}"${pub.maxApps===n?" selected":""}>${maxLabel(n)}</option>`).join(""); }
 function previewJob(){const x=pub.plan==="extra";
   return {id:0,logo:pub.logo,title:pub.title||"Intitulé du poste",company:pub.company||"Votre établissement",city:pub.city,contract:pub.contract,schedule:pub.schedule,
   pay:pub.pay||"Salaire",unit:pub.unit,at:Date.now(),desc:pub.desc,tasks:pub.tasks,profile:pub.profile,urgent:x?(pub.urgent||"soir"):pub.urgent,shiftLabel:x?shiftLabel():"",extra72:x,housing:pub.housing,tips:pub.tips,perk:pub.perk.trim(),boost:pub.plan==="boost"};}
@@ -472,6 +484,7 @@ function viewPublish(){
     <div class="fld" id="f-perk"><label for="p-perk">Autre avantage <span style="font-weight:500;color:var(--muted)">(facultatif)</span></label><input id="p-perk" type="text" data-k="perk" maxlength="40" value="${esc(pub.perk)}" placeholder="Ex. Repas offert, Prime de fin d'année"><span class="hint">Un seul avantage, 40 caractères maximum.</span></div>`;
   if(s===3){ body=`
     <fieldset class="fld"><legend>Choisissez votre formule <span style="font-weight:500;color:var(--muted)">${FREE?"(gratuit pendant le lancement)":"(prix HTVA)"}</span></legend><div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan"><input type="radio" name="p-plan" id="plan-${k}" value="${k}"${pub.plan===k?" checked":""}><label for="plan-${k}"><b>${planTitle(p)}</b><span class="price">${FREE?`<s style="font-size:.9rem;color:var(--muted)">${p.price} €</s> 0 €`:`${p.price} €`}</span><span class="desc">${p.desc}</span></label></div>`).join("")}</div></fieldset>
+    <div class="fld" id="maxAppsRow"${pub.plan==="extra"?" hidden":""}><label for="p-maxapps">Nombre maximum de candidatures</label><select id="p-maxapps">${maxOptions()}</select><p class="hint">L'offre affichera « Complet » et sera floutée une fois ce nombre atteint.</p></div>
     <div class="row2" id="shiftFields"${pub.plan==="extra"?"":" hidden"}>
       <div class="fld" id="f-sdate"><label for="p-sdate">Date du shift *</label><input id="p-sdate" type="date" data-k="shiftDate" min="${todayISO()}" value="${esc(pub.shiftDate)}"></div>
       <div class="fld" id="f-stime"><label for="p-stime">Horaire du shift *</label><input id="p-stime" type="text" data-k="shiftTime" maxlength="30" placeholder="Ex. 18 h – 1 h" value="${esc(pub.shiftTime)}"></div>
@@ -496,7 +509,8 @@ function viewPublish(){
 }
 function updatePreview(){const p=$("#pubPreview"); if(p) p.innerHTML=jobCard(previewJob(),true);
   const tt=$("#totals"); if(tt){tt.innerHTML=totalsHtml(); const pb=$("#payBtn"); if(pb&&!pub.paying) pb.textContent=payLabel();
-    const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra"; const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
+    const sf=$("#shiftFields"); if(sf) sf.hidden=pub.plan!=="extra";
+    const mr=$("#maxAppsRow"), ms=$("#p-maxapps"); if(mr){ mr.hidden=pub.plan==="extra"; if(ms && ms.dataset.plan!==pub.plan){ ms.innerHTML=maxOptions(); ms.dataset.plan=pub.plan; } } const gn=$("#guarNote"); if(gn) gn.hidden=!["essentiel","boost"].includes(pub.plan);
     const pm=$("#payMethod"); if(pm) pm.hidden=!(pubTotal().ttc>0);
     const ch=$("#codeHint"); if(ch){ch.textContent=codeOk()?"✓ Code appliqué : annonce offerte (hors Shortlist).":"Offre de lancement : gratuit 3 mois pour les 50 premiers établissements."; ch.style.color=codeOk()?"var(--sage)":""; ch.style.fontWeight=codeOk()?"700":"";}}}
 function resetPub(){Object.assign(pub,{logo:"",step:1,title:"",pay:"",payMode:"fixe",payMin:"",payMax:"",desc:"",tasks:["","",""],profile:["",""],urgent:"",done:null,interview:false,lastItw:false,plan:"essentiel",shiftDate:"",shiftTime:""});}
@@ -521,6 +535,7 @@ function bindPublish(){
       if(el.id==="p-city" && o){ const ci=$("#p-city-other"); if(ci) ci.focus(); }
       syncCity(); setErr("f-city-other",""); setErr("f-city-prov",""); }
     if(el.dataset.list) pub[el.dataset.list][+el.dataset.i]=el.value;
+    if(el.id==="p-maxapps") pub.maxApps=+el.value;
     if(el.name==="p-urgent") pub.urgent=el.value; if(el.name==="p-plan") pub.plan=el.value; if(el.name==="p-method") pub.method=el.value;
     const errFld={"p-code":"f-code","p-sdate":"f-sdate","p-stime":"f-stime","p-title":"f-title","p-company":"f-company","p-phone":"f-pphone","p-email":"f-pemail"}[el.id]; if(errFld) setErr(errFld,"");
     updatePreview();});
@@ -555,7 +570,7 @@ function bindPublish(){
     pub.paying=true; render();
     setTimeout(()=>{
       const pj=previewJob(), free=codeOk();
-      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,maxApps:pub.plan==="essentiel"?SILVER_MAX:0,
+      const j=Object.assign(pj,{pay:pub.pay||"À convenir",unit:pub.pay?pub.unit:"",id:nextId++,at:Date.now(),mine:true,interview:pub.interview,plan:pub.plan,free,maxApps:pub.plan==="extra"?0:pub.maxApps,
         desc:pub.desc.trim()||`${pub.company} recrute : ${pub.title}.`,tasks:points(pub.tasks),profile:points(pub.profile),phoneEmp:pub.phone});
       if(pub.cityChoice===CITY_OTHER && !PROV[j.city]) PROV[j.city]=pub.cityProv;
       jobs.push(j); pub.paying=false; pub.done=j; pub.lastItw=pub.interview;
@@ -584,8 +599,8 @@ function viewPricing(){
     <div class="price-head"><span class="eyebrow">${t("nav_pricing")}</span><h1>${t("pricing_t")}</h1><p style="color:var(--ink-2)">${FREE?"Pendant le lancement, toutes les annonces sont gratuites. Ensuite : à l'annonce, ou en illimité pour 1 mois. Candidatures illimitées, sans commission à l'embauche.":"Vous payez à l'annonce, sans engagement ni commission à l'embauche."}</p></div>
     <div class="price-grid">
       ${card("extra",false,["24 h en ligne","Idéale pour un shift urgent","Date et horaire du shift affichés","Badge Urgent","Les candidats vous contactent directement par WhatsApp"])}
-      ${card("essentiel",true,["14 jours en ligne","Idéale pour un saisonnier, un étudiant, un CDD","Candidatures par e-mail","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
-      ${card("boost",false,["30 jours en ligne","7 jours en tête du site","Idéale pour recruter un CDI","Badge Gold et encadré doré","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
+      ${card("essentiel",true,["14 jours en ligne","Idéale pour un saisonnier, un étudiant, un CDD","Candidatures par e-mail","20 candidatures maximum (réglable)","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
+      ${card("boost",false,["30 jours en ligne","7 jours en tête du site","Idéale pour recruter un CDI","Candidatures illimitées (réglable)","Badge Gold et encadré doré","Offre partagée sur les réseaux","Garantie "+BRAND+" incluse"])}
     </div>
     <div class="guarantee" role="note"><b>Garantie ${BRAND}</b><span>Aucune candidature pendant la durée de votre annonce Silver ou Gold ? Elle est prolongée gratuitement.</span></div>
     ${(FREE||!SHORTLIST)?"":`<section class="service" aria-labelledby="svcT"><div style="display:grid;gap:10px"><span class="eyebrow" style="color:inherit;opacity:.7">Option Shortlist</span>
@@ -701,7 +716,7 @@ const DB_PLAN={bronze:"extra",silver:"essentiel",gold:"boost"};
 function fromDb(r){const f=DB_PLAN[r.formule]?r.formule:"silver", e=r.etablissements||{};
   return {id:r.id,db:true,plan:DB_PLAN[f],extra72:f==="bronze",boost:f==="gold",title:r.titre,cat:r.categorie,company:e.nom||"",logo:e.logo_url||"",city:r.ville,
     contract:r.contrat,schedule:r.horaire||"",pay:r.salaire||"",unit:r.unite||"",at:Date.parse(r.publiee_le)||Date.now(),urgent:r.urgence||"",
-    tips:!!r.pourboires,housing:!!r.logement,perk:(r.avantages||[])[0]||"",desc:r.description||"",tasks:r.missions||[],profile:r.profil||[]};}
+    tips:!!r.pourboires,housing:!!r.logement,maxApps:r.max_candidatures==null?undefined:r.max_candidatures,appsCount:r.nb_candidatures||0,perk:(r.avantages||[])[0]||"",desc:r.description||"",tasks:r.missions||[],profile:r.profil||[]};}
 if(window.HC_DB) HC_DB.offres().then(rows=>{ if(!rows.length) return;
   const known=new Set(jobs.map(j=>String(j.id)));
   rows.map(fromDb).filter(j=>!known.has(j.id)).forEach(j=>jobs.push(j));

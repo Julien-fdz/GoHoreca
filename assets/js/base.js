@@ -31,8 +31,15 @@
   function offres() {
     var cols = "id,titre,categorie,contrat,horaire,ville,salaire,unite,urgence,debut,description," +
       "missions,profil,avantages,logement,pourboires,formule,whatsapp,publiee_le,expire_le,en_tete_jusqu_au," +
+      "max_candidatures,nb_candidatures," +
       "etablissements(nom,logo_url)";
-    return call("/rest/v1/offres?select=" + encodeURIComponent(cols) + "&order=publiee_le.desc&limit=200")
+    var url = function (c) { return "/rest/v1/offres?select=" + encodeURIComponent(c) + "&order=publiee_le.desc&limit=200"; };
+    return call(url(cols))
+      .catch(function (err) {
+        /* Base pas encore à jour (3e script non collé) : on relit sans la limite de candidatures. */
+        if (err && err.status === 400) return call(url(cols.replace("max_candidatures,nb_candidatures,", "")));
+        throw err;
+      })
       .then(function (rows) { return Array.isArray(rows) ? rows : []; });
   }
 
