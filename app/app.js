@@ -88,7 +88,7 @@
         list_("Vos missions", o.missions) +
         list_("Profil recherché", o.profil) +
         list_("Ce que nous offrons", o.avantages) +
-        '<div class="desc-foot"><span>Annonce n° ' + esc(o.id) + " · publiée le " + dateFr(o.at) + "</span>" +
+        '<div class="desc-foot"><span>Annonce ' + esc(numero(o)) + " · publiée le " + dateFr(o.at) + "</span>" +
         '<button type="button" class="share" data-share="' + esc(o.id) + '">Partager</button></div>' +
       "</div></details>";
   }
@@ -189,10 +189,16 @@
   /* Offres réelles de la base Supabase, au même format que data/offres.json. */
   var URGENCES = { soir: "En soirée", semaine: "En semaine", weekend: "Les week-ends", saison: "Saisonnier", depannage: "Dépannage", asap: "Dès que possible" };
   var HORAIRES = { coupe: "Coupé", continu: "Continu", soir: "Soir", weekend: "Week-end" };
+  /* Numéro d'annonce lisible, identique au site : GH-1024 (base) ou GH-1000+id (démo). */
+  function numero(o) {
+    var n = o.numero || (typeof o.id === "number" ? 1000 + o.id : 0);
+    return n ? "GH-" + n : "";
+  }
+
   function fromDb(r) {
     var e = r.etablissements || {};
     return {
-      id: r.id, titre: r.titre, etablissement: e.nom || "", ville: r.ville, contrat: r.contrat,
+      id: r.id, numero: r.numero || 0, titre: r.titre, etablissement: e.nom || "", ville: r.ville, contrat: r.contrat,
       horaire: HORAIRES[r.horaire] || r.horaire || "", salaire: r.salaire || "", unite: r.unite || "",
       urgence: r.urgence ? (URGENCES[r.urgence] || r.urgence) : "", debut: r.debut || "",
       description: r.description || "", missions: r.missions || [], profil: r.profil || [], avantages: r.avantages || [],

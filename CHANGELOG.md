@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.10.1] - 2027-01-02
+
+### Ajouté
+- Numéro d'annonce court et lisible (GH-1001, GH-1002…), affiché sur le site (descriptif, page de l'offre, « Mes annonces », candidats) et dans l'app.
+- Recherche par numéro sur le site : « GH-1024 », « gh1024 » ou « 1024 » affiche directement l'annonce.
+- Numéro rappelé à l'employeur sur l'écran « Votre annonce est en ligne ».
+- Script Supabase `20270102000000_numero_annonce.sql` : numéro donné automatiquement par la base, impossible à modifier.
+
+### Modifié
+- Icône de l'app : logo « Go!Horeca » complet sur fond blanc.
+
 ## [0.10.0] - à venir
 
 ### Modifié

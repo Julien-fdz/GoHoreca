@@ -7,7 +7,7 @@ const I18N = {
   fr:{nav_app:"App mobile",app_t:"Les offres dans votre poche",app_p:"Installez l'app Go!Horeca : les nouveaux emplois et les extras du soir, en un coup d'œil.",app_cta:"Ouvrir l'app",nav_jobs:"Offres",nav_post:"Publier",nav_mine:"Mes annonces",nav_pricing:"Tarifs",cta_post:"Publier une offre",
     slogan:"Le job Horeca, en 30 secondes.",hero_a:"Quelle tenue vous va",hero_b:"?",
     hero_sub:"Ton job Horeca en 30 secondes. Go!",
-    active:"offres actives",search_ph:"Métier : cuisinier, serveur…",all_be:"Toute la Belgique",search:"Rechercher",
+    active:"offres actives",search_ph:"Métier ou n° d'annonce (ex. GH-1024)",all_be:"Toute la Belgique",search:"Rechercher",
     urgent_only:"Urgent",x72:"Urgent 24 h",statut:"Ton statut",commune:"Commune / code postal",contract:"Contrat",schedule:"Horaire",any:"Tous",reset:"Réinitialiser les filtres",
     results:"offres",result:"offre",latest:"La carte du jour",no_result:"Aucune offre ne correspond. Élargissez la zone ou retirez un filtre.",
     apply30:"Postuler en 30 s",apply:"Postuler",apply_wa:"Postuler via WhatsApp",back:"Retour aux offres",
@@ -21,7 +21,7 @@ const I18N = {
   nl:{nav_app:"Mobiele app",app_t:"De vacatures op zak",app_p:"Installeer de Go!Horeca-app: nieuwe jobs en extra's van vanavond, in één oogopslag.",app_cta:"App openen",nav_jobs:"Vacatures",nav_post:"Plaatsen",nav_mine:"Mijn advertenties",nav_pricing:"Tarieven",cta_post:"Vacature plaatsen",
     slogan:"De horecajob, in 30 seconden.",hero_a:"Welke outfit past bij jou",hero_b:"?",
     hero_sub:"Jouw horecajob in 30 seconden. Go!",
-    active:"actieve vacatures",search_ph:"Beroep: kok, kelner…",all_be:"Heel België",search:"Zoeken",
+    active:"actieve vacatures",search_ph:"Beroep of vacaturenr. (bv. GH-1024)",all_be:"Heel België",search:"Zoeken",
     urgent_only:"Dringend",x72:"Dringend 24 u",statut:"Jouw statuut",commune:"Gemeente / postcode",contract:"Contract",schedule:"Uurrooster",any:"Alle",reset:"Filters wissen",
     results:"vacatures",result:"vacature",latest:"Menu van de dag",no_result:"Geen vacatures gevonden. Vergroot de zone of verwijder een filter.",
     apply30:"Solliciteer in 30 s",apply:"Solliciteren",apply_wa:"Solliciteer via WhatsApp",back:"Terug naar vacatures",
@@ -126,6 +126,10 @@ function badges(j,full){
   if(j.perk) b+=`<span class="tag b-house">${esc(j.perk)}</span>`;
   return b;
 }
+/* Numéro d'annonce lisible (GH-1024) : donné par la base, ou 1000 + id pour les offres de démo. */
+const numOf = j => j.num || (typeof j.id==="number" ? 1000+j.id : 0);
+const ghOf = j => numOf(j) ? "GH-"+numOf(j) : "";
+const readNum = q => { const m=String(q||"").trim().match(/^(?:gh|n°|no|#)?\s*-?\s*(\d{3,7})$/i); return m?+m[1]:null; };
 const boosted = j => !!j.boost && Date.now()-j.at < BOOST_DAYS*24*H;
 const sorted = () => liveJobs().sort((a,b)=>(boosted(b)?1:0)-(boosted(a)?1:0) || b.at-a.at);
 
@@ -136,6 +140,7 @@ const CHIPS = [["contract","CDD","CDD"],["contract","CDI","CDI"],["contract","Ex
 const METIERS = {cuisine:["cuisine","plonge"],salle:["salle","bar"],service:["hotel","management","salle"]};
 const MASCOTS = [["cuisine","Cuisine","o-toque",100,180],["salle","Salle","o-noeud",80,100],["service","Service","o-cloche",80,120]];
 function matches(j){
+  const nq=readNum(F.q); if(nq) return numOf(j)===nq;
   if(F.q){const q=norm(F.q).trim(); const hay=norm([j.title,j.company,CATS[j.cat],j.desc,j.city].join(" ")); if(!q.split(/\s+/).every(w=>hay.includes(w))) return false;}
   if(F.loc){ if(F.loc.startsWith("p:")){ if(PROV[j.city]!==F.loc.slice(2)) return false;} else if(j.city!==F.loc.slice(2)) return false; }
   if(F.chip){const [type,v]=F.chip.split(":");
@@ -166,7 +171,7 @@ function jobCard(j,preview){
       <div class="pay">${esc(j.pay)}<small>${esc(j.unit.split(" ").slice(0,3).join(" "))}</small><small class="ago">${ago(j.at)}</small></div></div>
     ${apply}
     <details class="job-more"${preview?" open":""}><summary><span class="when-closed">Voir le descriptif</span><span class="when-open">Masquer le descriptif</span>${CHEVRON}</summary>
-      <div class="job-desc prose">${descHtml(j.desc||"",j.tasks,j.profile)}${preview?"":`<p class="job-desc-foot"><a href="#offre-${j.id}">Voir l'annonce complète</a></p>`}</div></details>
+      <div class="job-desc prose">${descHtml(j.desc||"",j.tasks,j.profile)}${preview?"":`<p class="job-desc-foot"><span class="job-num">Annonce ${ghOf(j)}</span><a href="#offre-${j.id}">Voir l'annonce complète</a></p>`}</div></details>
     </article></li>`;
 }
 function locOptions(sel){
@@ -257,7 +262,7 @@ function viewDetail(j){
     <div class="detail-grid">
       <article style="display:grid;gap:20px;min-width:0">
         <div class="detail-head">
-          <span class="eyebrow">${CATS[j.cat]} · ${ago(j.at)}</span>
+          <span class="eyebrow">${CATS[j.cat]} · ${ago(j.at)} · Annonce ${ghOf(j)}</span>
           <h1>${esc(j.title)}</h1>
           <p class="dh-co" style="font-weight:700;color:var(--ink-2)">${j.logo?avatar(j,"avatar dh-logo"):""}${esc(j.company)} · ${esc(j.city)} <span style="font-weight:500;color:var(--muted)">(${esc(PROV[j.city]||"")})</span></p>
           <div class="meta" style="margin:0">${badges(j)}</div>
@@ -435,6 +440,7 @@ function refreshLogo(){ const p=$("#logoPrev"); if(p) p.innerHTML=avatar({logo:p
 function viewPublish(){
   if(pub.done){const j=pub.done; return `<div class="wrap page" style="max-width:640px"><div class="card done" data-testid="pub-done">
     <span class="ok">${ICON.check}</span><h1>Votre annonce est en ligne</h1>
+    <p class="pub-num">Numéro d'annonce : <b>${ghOf(j)}</b><span>Gardez-le pour le suivi ou si vous nous contactez.</span></p>
     <p>${j.free?`${FREE?"Annonce publiée gratuitement pendant le lancement":"Annonce offerte avec le code "+LAUNCH_CODE}${j.interview?" (Shortlist payée)":""}`:"Paiement accepté (démo)"}. <b>${esc(j.title)}</b> ${j.boost?`est en ligne pour 30 jours, en tête du site pendant ${BOOST_DAYS} jours, avec le badge Gold et son encadré doré.`:j.extra72?`est en ligne pour 24 h avec le badge Urgent.`:`apparaît maintenant en haut des dernières offres, pour ${j.plan==="essentiel"?SILVER_DAYS:30} jours.`} Les candidatures arrivent dans « Mes annonces ».${pub.lastItw?` Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.`:""}</p>
     <div class="actions"><a class="btn btn-primary" href="#offres">Voir dans la liste</a><a class="btn btn-ghost" href="#employeur">${t("my_title")}</a><button class="btn btn-ghost" type="button" id="pubAgain">Publier une autre offre</button></div></div></div>`;}
   const s=pub.step, pct=Math.round(s/3*100);
@@ -628,7 +634,7 @@ function viewEmployer(){
     <div style="display:grid;gap:6px"><span class="eyebrow">Espace employeur · démo</span><h1 style="font-size:clamp(1.8rem,6vw,2.4rem)">${t("my_title")}</h1><p style="color:var(--ink-2)">Compte démo : Brasserie Le Tram 92 et Le Comptoir de la Batte.</p></div>
     <div class="stats"><div class="stat"><b>${mine.length}</b><span>Annonces actives</span></div><div class="stat"><b>${apps.length}</b><span>Candidatures</span></div><div class="stat"><b>${fresh}</b><span>Nouvelles</span></div></div>
     <div class="emp-grid" style="display:grid;gap:12px">${mine.map(j=>{const n=applications.filter(a=>a.jobId===j.id).length;return `<div class="myjob" data-testid="myjob">
-      <div class="myjob-head"><div style="min-width:0"><h3>${esc(j.title)}</h3><p style="color:var(--ink-2);font-size:.9rem">${esc(j.company)} · ${esc(j.city)} · ${ago(j.at)}</p></div>
+      <div class="myjob-head"><div style="min-width:0"><h3>${esc(j.title)}</h3><p style="color:var(--ink-2);font-size:.9rem">${ghOf(j)} · ${esc(j.company)} · ${esc(j.city)} · ${ago(j.at)}</p></div>
       <span class="count-pill">${n}<small>${t("candidates")}</small></span></div>
       <div class="meta" style="margin:0">${badges(j)}${j.interview?'<span class="tag b-house">Présélection incluse</span>':""}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#candidats-${j.id}">Voir les candidats</a><a class="btn btn-ghost btn-sm" href="#offre-${j.id}">Voir l'annonce</a></div></div>`;}).join("")}</div>
@@ -641,7 +647,7 @@ function viewCandidates(j){
   const list=applications.filter(a=>a.jobId===j.id).sort((a,b)=>b.at-a.at);
   return `<div class="wrap page">
     <a class="back" href="#employeur">${ICON.back} ${t("my_title")}</a>
-    <div style="display:grid;gap:6px"><span class="eyebrow">${esc(j.company)} · ${esc(j.city)}</span><h1 style="font-size:clamp(1.6rem,5vw,2.2rem)">${esc(j.title)}</h1><p style="color:var(--ink-2)">${list.length} ${t("candidates")}</p></div>
+    <div style="display:grid;gap:6px"><span class="eyebrow">Annonce ${ghOf(j)} · ${esc(j.company)} · ${esc(j.city)}</span><h1 style="font-size:clamp(1.6rem,5vw,2.2rem)">${esc(j.title)}</h1><p style="color:var(--ink-2)">${list.length} ${t("candidates")}</p></div>
     ${(j.interview||itwAsked.has(String(j.id)))?`<p class="inline-confirm" role="status">Shortlist activée : notre recruteur interviewe les candidats et vous présente les 3 meilleurs en 7 jours.${j.interview?"":` +${ITW} € HTVA sur votre prochaine facture.`}</p>`
       :(FREE||!SHORTLIST)?"":`<div class="addon" style="display:grid;gap:10px"><p><b>Pas le temps d'appeler tout le monde ?</b> Option Shortlist : ${ITW_TXT.charAt(0).toLowerCase()+ITW_TXT.slice(1)}.</p><button type="button" class="btn btn-ghost btn-sm" style="justify-self:start" data-itw-ask="${j.id}">${t("ask_itw")} (+${ITW} € HTVA)</button></div>`}
     ${list.length?`<div class="cand-list" style="display:grid;gap:12px">${list.map((a,i)=>{const key=j.id+"-"+a.at;return `<div class="cand${a.fresh?" fresh":""}" data-testid="cand">
@@ -714,7 +720,7 @@ render();
 /* Offres réelles enregistrées dans Supabase : ajoutées aux offres de démonstration. */
 const DB_PLAN={bronze:"extra",silver:"essentiel",gold:"boost"};
 function fromDb(r){const f=DB_PLAN[r.formule]?r.formule:"silver", e=r.etablissements||{};
-  return {id:r.id,db:true,plan:DB_PLAN[f],extra72:f==="bronze",boost:f==="gold",title:r.titre,cat:r.categorie,company:e.nom||"",logo:e.logo_url||"",city:r.ville,
+  return {id:r.id,num:r.numero||0,db:true,plan:DB_PLAN[f],extra72:f==="bronze",boost:f==="gold",title:r.titre,cat:r.categorie,company:e.nom||"",logo:e.logo_url||"",city:r.ville,
     contract:r.contrat,schedule:r.horaire||"",pay:r.salaire||"",unit:r.unite||"",at:Date.parse(r.publiee_le)||Date.now(),urgent:r.urgence||"",
     tips:!!r.pourboires,housing:!!r.logement,maxApps:r.max_candidatures==null?undefined:r.max_candidatures,appsCount:r.nb_candidatures||0,perk:(r.avantages||[])[0]||"",desc:r.description||"",tasks:r.missions||[],profile:r.profil||[]};}
 if(window.HC_DB) HC_DB.offres().then(rows=>{ if(!rows.length) return;
