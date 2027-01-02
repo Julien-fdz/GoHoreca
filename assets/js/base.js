@@ -29,17 +29,18 @@
 
   /* Offres en ligne (publiées, non expirées), avec le nom et le logo de l'établissement. */
   function offres() {
-    var cols = "id,titre,categorie,contrat,horaire,ville,salaire,unite,urgence,debut,description," +
+    var cols = "id,numero,titre,categorie,contrat,horaire,ville,salaire,unite,urgence,debut,description," +
       "missions,profil,avantages,logement,pourboires,formule,whatsapp,publiee_le,expire_le,en_tete_jusqu_au," +
       "max_candidatures,nb_candidatures," +
       "etablissements(nom,logo_url)";
     var url = function (c) { return "/rest/v1/offres?select=" + encodeURIComponent(c) + "&order=publiee_le.desc&limit=200"; };
+    /* Base pas encore à jour (scripts 3 ou 4 non collés) : on relit sans les colonnes manquantes. */
+    var sansNumero = cols.replace("numero,", "");
+    var sansLimite = sansNumero.replace("max_candidatures,nb_candidatures,", "");
+    var repli = function (c) { return function (err) { if (err && err.status === 400) return call(url(c)); throw err; }; };
     return call(url(cols))
-      .catch(function (err) {
-        /* Base pas encore à jour (3e script non collé) : on relit sans la limite de candidatures. */
-        if (err && err.status === 400) return call(url(cols.replace("max_candidatures,nb_candidatures,", "")));
-        throw err;
-      })
+      .catch(repli(sansNumero))
+      .catch(repli(sansLimite))
       .then(function (rows) { return Array.isArray(rows) ? rows : []; });
   }
 
@@ -75,5 +76,12 @@
 
   function estUuid(id) { return typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id); }
 
-  window.HC_DB = { offres: offres, postuler: postuler, estUuid: estUuid };
+  /* Numéro d'annonce lisible : GH-1024. Accepte « GH-1024 », « gh1024 », « 1024 » ou « n°1024 ». */
+  function numeroAnnonce(n) { return n ? "GH-" + n : ""; }
+  function lireNumero(texte) {
+    var m = String(texte || "").trim().match(/^(?:gh|n°|no|#)?\s*-?\s*(\d{3,7})$/i);
+    return m ? +m[1] : null;
+  }
+
+  window.HC_DB = { offres: offres, postuler: postuler, estUuid: estUuid, numeroAnnonce: numeroAnnonce, lireNumero: lireNumero };
 })();
